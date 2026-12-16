@@ -1,0 +1,1823 @@
+<!doctype html>
+<html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Frostbound · 霜境</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#0c202a;color:#e9f6f5;font:16px/1.6 "Segoe UI","Microsoft YaHei",sans-serif}main{margin:auto;padding:12px clamp(10px,1.2vw,24px)}header,footer,.row{display:flex;align-items:center;justify-content:space-between;gap:12px}header{border-bottom:1px solid #44616a;padding-bottom:12px}h1{font:800 clamp(28px,4vw,52px)/1 Georgia,serif;letter-spacing:.04em;margin:0}small{color:#a9c7ca;letter-spacing:.12em}section{display:grid;grid-template-columns:minmax(0,1fr) clamp(235px,18vw,280px);gap:14px;margin:12px 0}canvas{width:100%;display:block;height:auto;align-self:start;background:radial-gradient(ellipse at top,#426571,#173641 72%);border-radius:8px}aside{background:#16323b;border:1px solid #34545d;border-radius:8px;padding:20px}h2{margin:0 0 8px;font-size:23px}p{margin:8px 0 16px}button{background:#294953;border:1px solid #56717a;color:white;padding:9px 14px;border-radius:5px;font:inherit;cursor:pointer}button:hover,button:focus-visible{border-color:#ffd08b}#act{background:#ffc784;color:#232e30;font-weight:bold;width:100%}progress{width:100%;accent-color:#ffc784}#msg{min-height:3.2em;color:#ffe0b3}footer{flex-wrap:wrap;color:#bed3d4}.pad{display:grid;grid-template-columns:1fr 1fr;gap:5px;margin-bottom:8px}.pad button{padding:4px}hr{border:0;border-top:1px solid #395862;margin:18px 0}@media(max-width:760px){main{padding:12px}section{grid-template-columns:1fr;gap:10px}aside{padding:14px}}
+dialog{width:min(94vw,560px);background:#112e39;color:#effafa;border:1px solid #69939e;border-radius:14px;padding:18px}
+dialog::backdrop{background:#04141ed9}
+#puzzle{cursor:pointer;touch-action:manipulation}
+.view{position:relative;align-self:start;min-width:0;overflow:hidden;border-radius:8px}
+.mini{width:min(100%,56vh);margin:8px auto}
+.chilled .view::after{
+ content:"";position:absolute;inset:0;pointer-events:none;
+ background:radial-gradient(ellipse,#197bff27 15%,#278aff66 72%,#b1eaffbb);
+ opacity:var(--frost);
+}
+.chilled canvas{filter:blur(var(--blur))}
+.chilled .view::after{inset:-6px;animation:shiver .32s linear infinite}
+@keyframes shiver{
+ 0%,100%{transform:translate(0,0)}
+ 18%{transform:translate(var(--shake),calc(-.6 * var(--shake)))}
+ 37%{transform:translate(calc(-1 * var(--shake)),0)}
+ 56%{transform:translate(0,var(--shake))}
+ 78%{transform:translate(calc(-.45 * var(--shake)),calc(-.8 * var(--shake)))}
+}
+#feedback{color:#ffd086;text-align:center;margin:8px 0}
+#tools{display:flex;justify-content:center;gap:6px;flex-wrap:wrap}
+#tools button{padding:6px 12px}
+#conditions{color:#ffdb9d;margin:8px 0}#settings select{background:#284953;color:white;padding:8px;font:inherit}#maintenance button{width:100%;margin-bottom:6px}
+aside{padding:14px}aside p{margin:6px 0}hr{margin:8px 0}
+#kit button,#kit select,#notice input,#resume{font:inherit;padding:7px 10px;margin:4px 0}
+#kit select,#notice input{background:#264754;color:white;border:1px solid #69939e;border-radius:5px}
+#kit button{width:100%}#kit button:disabled{opacity:.65}
+#kit .row button{width:auto}#history,#kitStatus{color:#ffd28d}
+#kit p{margin:10px 0}#notice input{width:160px}
+
+.stage{min-width:0}#controls{display:flex;gap:8px;margin-top:10px;flex-wrap:wrap}
+#controls #viewMode{width:auto!important}#controls .pad{grid-auto-flow:column;grid-template-columns:none;flex:1}
+#controls button,aside button{padding:6px 9px}aside{align-self:start}
+#health{display:flex;justify-content:space-between;gap:9px;margin-bottom:8px}
+#health span{flex:1;white-space:nowrap;font-size:15px}
+#health progress{display:block;height:10px}
+#msg{min-height:0}
+#conditions{font-size:15px}
+@media(min-width:761px){section{grid-template-columns:minmax(0,1fr) clamp(315px,25vw,365px)}}
+@media(max-height:820px){h1{font-size:34px}header{padding-bottom:6px}section{margin:8px 0}}
+#worldView{position:fixed;inset:0;width:100vw;height:100dvh;border-radius:0;background:#16323b}#map{position:absolute;inset:0;width:100%;height:100%;border-radius:0;object-fit:contain;touch-action:none;cursor:grab}#map:active{cursor:grabbing}
+#menuButton,#live{position:fixed;left:2vw;z-index:1}#menuButton{top:2vh;background:#193744d9}#live{top:calc(2vh + 50px);max-width:48vw;color:white;font-weight:600;text-shadow:0 1px 4px #071923,1px 0 3px #071923;pointer-events:none;white-space:pre-line}
+dialog{max-height:90dvh;overflow:auto}#actions button{margin:3px}#actions select{font:inherit}#blueprint{position:relative;height:min(45vh,260px);background:linear-gradient(#41606c,#23444f);border-radius:10px}
+#blueprint button{position:absolute;padding:3px;border:2px dashed #c9e5ed;background:#223b46;color:white}#blueprint button.placed{background:repeating-linear-gradient(4deg,#ad7344 0 9px,#82552f 10px 12px);border:2px solid #e7b17b;color:white}
+#blueprint button:nth-child(1){bottom:10%;left:14%;width:72%;height:14%}#blueprint button:nth-child(2){bottom:24%;left:20%;height:43%;width:16%}#blueprint button:nth-child(3){bottom:24%;right:20%;height:43%;width:16%}#blueprint button:nth-child(4){bottom:67%;left:12%;width:76%;height:15%}
+</style>
+<dialog id="kit">
+<div class="row"><h2>探险手册</h2><button id="closeKit">返回</button></div>
+<p id="runInfo"></p>
+<label>步行动画 <select id="speed"><option value="600">舒缓 · 0.6 秒</option><option value="400" selected>标准 · 0.4 秒</option><option value="200">快速 · 0.2 秒</option></select></label>
+<button id="saveRun">保存到本机</button><div id="kitStatus" role="status"></div>
+<button id="practice">光路练习 · 从单束光到双束光</button><hr><h2>营地工坊</h2><div id="craft"></div>
+<p>青色兔子、橙色狐狸、红色狼、粉色羊、黑色煤矿。H 猎取相邻兔子，G 进食，J 喝水。回基地装水。紫色格藏有线索或补给。走到对应格按 X 调查。</p><div id="logbook"></div>
+</dialog>
+<dialog id="challenge" aria-labelledby="questTitle">
+<div class="row"><h2 id="questTitle"></h2><button id="leave">返回雪原</button></div>
+<div id="guide"></div><div class="view mini"><canvas id="puzzle" width="500" height="500"></canvas></div>
+<div id="feedback" role="status"></div><div id="tools"></div>
+</dialog>
+<dialog id="notice" aria-labelledby="noticeTitle">
+<p id="history"></p>
+<div id="startOptions"><button id="resume" hidden>继续上次存档</button>
+<label>地图种子 <input id="seed" maxlength="32" placeholder="留空随机生成"></label></div>
+<div id="settings"><label>难度 <select id="mode"><option value="easy">探索 · 温和</option><option value="normal" selected>生存 · 标准</option><option value="hard">极寒 · 严酷</option></select></label><p id="modeInfo"></p></div>
+<small>FROSTBOUND　/　霜境</small>
+<h2 id="noticeTitle" style="color:#ffd08b;margin-top:12px"></h2>
+<p id="noticeText"></p>
+<button id="confirmNotice" style="background:#ffc784;color:#172f37;width:100%"></button>
+</dialog>
+<dialog id="sheep" aria-labelledby="sheepTitle">
+<h2 id="sheepTitle">雪原羊 · 只有一次机会</h2>
+<p>指针进入绿色区域时按空格或点击「出手」。命中获得 1 份羊毛，失手的代价取决于难度。</p>
+<div style="position:relative;height:36px;background:linear-gradient(90deg,#693d42 38%,#42bb91 38% 62%,#693d42 62%);margin:24px 0"><div id="pointer" style="position:absolute;top:-6px;height:48px;width:5px;background:#ffe39d;transform:translateX(-50%)"></div></div>
+<div class="row"><button id="retreat">离开</button><button id="strike">空格　出手</button></div>
+</dialog>
+<div id="worldView" class="view"><canvas id="map" width="1000" height="600" aria-label="雪原，拖动鼠标环顾四周"></canvas></div>
+<button id="menuButton">操作与设置 · M</button><div id="live" aria-live="polite"></div>
+<dialog id="actions"><div class="row"><h2>雪原行动</h2><button id="closeActions">返回</button></div>
+<label>视角摇晃 <select id="bob"><option value="0" selected>关闭</option><option value=".35">轻微</option><option value=".7">明显</option></select></label> <label>移动键 <select id="bindings"><option value="wasd">WASD</option><option value="arrows">方向键 ↑ ↓ ← →</option></select></label>
+<p>探索每走 3 格、生存每走 2 格、极寒每走 1 格推进一回合。点击地图后移动鼠标环顾，Esc 释放鼠标。按住移动键行走，空格跳跃，按住左键采集或拆块，右键贴面放块。围墙留一个入口，室内上方铺满木块即可成为基地。也可以带 4 木材和 2 石料，在空地按 X 按图搭建。E 打开背包，X 互动，双击前进键并按住疾跑，Shift 慢走。1 选木板，2 选种子，右键播种或收获。P 在脚下种菜或收获，H 猎取相邻兔子。B 装水。</p>
+<button id="openKit">E 背包 · 装备与存档</button> <button id="sound">环境音 · 开</button>
+<div id="controls"><button id="viewMode" style="width:100%;margin-bottom:8px">V　切换俯视</button>
+<div class="pad" id="turns"><button data-key="q">Q 左转</button><button data-key="r">R 右转</button></div>
+<div class="pad"><button data-key="w">W 前进</button><button data-key="d">D 右移</button><button data-key="a">A 左移</button><button data-key="s">S 后退</button></div>
+</div><small id="day"></small><h2 id="title"></h2><div class="row"><span>寒冷值</span><b id="heat"></b></div><progress id="bar" max="100"></progress><hr>
+<div id="bag"></div><div id="conditions"></div>
+<div id="health"><span>血量 <b id="hp"></b><progress id="hpBar" max="100" style="accent-color:#f48a82"></progress></span><span>饱食度 <b id="sat"></b><progress id="satBar" max="100"></progress></span><span>水分 <b id="hyd"></b><progress id="hydBar" max="100" style="accent-color:#6bd7ff"></progress></span></div><div class="row"><button id="drink">喝水</button><button id="refill">装水</button></div><div class="row"><button id="eat"></button><button id="hunt">H 打猎 · 猎兔</button><button id="farm">P 种菜</button></div>
+<div id="tracks" role="status" style="color:#ffcb92"></div>
+<div id="maintenance"><button id="burn">燃煤</button><button id="feed">添柴 · 1 木材</button><button id="fix"></button></div>
+<p id="objective"></p>
+<div id="radio" role="status" style="border-left:3px solid #ffc784;background:#203e47;padding:8px 12px;margin-bottom:12px"></div>
+<button id="respond" hidden style="margin-bottom:10px">处理任务 · F</button>
+<button id="bed" hidden style="width:100%;margin-bottom:8px"></button>
+<button id="act"></button><button id="warm" hidden style="width:100%;margin-top:8px">空格　寒冷 −8（不耗回合）</button><p id="msg" aria-live="polite"></p><button id="rest">休整一回合</button><button id="restTick">休整一刻</button></dialog>
+<dialog id="build"><div class="row"><h2>搭建木屋</h2><button id="cancelBuild">收起图纸</button></div>
+<p id="buildText"></p><div id="blueprint"></div></dialog><script>
+const $=id=>document.getElementById(id), ctx=$('map').getContext('2d');
+const size=11, shifts={w:[-1,0],s:[1,0],a:[0,1],d:[0,-1]};
+let world,x,y,wood,stone,chill,turn,phase,note,home;
+let step=null, harvest=null, facing=1;
+let firstPerson=true,heading=0;
+let walkDuration=400;
+let nextAction=null;
+let indoors=false;
+let seed,randomState,gear=[],journal=[];
+let seeds=3,plantMode=false;
+let water=100,drinks=3,coal=0;
+let animals=[],hunger=100,health=100,food=2,tracks='';
+const species={rabbit:'#49ecff',fox:'#ff9038',wolf:'#e54345'};
+const animalAt=(i,j)=>animals.find(a=>a.x===i&&a.y===j);
+const distanceTo=(a,b)=>Math.abs(a.x-b.x)+Math.abs(a.y-b.y);
+const nearbyRabbit=()=>animals.find(a=>a.kind==='rabbit'&&distanceTo(a,{x,y})<=1);
+function spawnAnimal(kind){
+ const spots=[];
+ for(let i=0;i<size;i++)for(let j=0;j<size;j++){
+ const t=world[i][j],d=Math.abs(i-x)+Math.abs(j-y);
+ if(!t.type&&!t.event&&!t.ice&&!t.crop&&!blocks[key3(i,j,0)]&&!animalAt(i,j)&&d>=(kind==='wolf'?6:2))spots.push({x:i,y:j,kind});
+ }
+ if(spots.length)animals.push(spots[Math.floor(random()*spots.length)]);
+}
+function wildlifeTurn(){
+ tracks='';
+ if(turn%turnsPerDay===0&&turn<stormStart)for(let i=0;i<3;i++)spawnAnimal('rabbit');
+ for(const a of [...animals]){
+ if(!animals.includes(a))continue;
+ const predator=a.kind!=='rabbit',player={x,y};
+ const attack=a.kind==='wolf'&&!indoors&&distanceTo(a,player)<=2;
+ if(attack&&distanceTo(a,player)<=1){
+ if(turn%survivalInterval===0&&turn>=(a.ready??0)&&random()<.4){
+ a.ready=turn+12;
+ const hit=rules===modes.easy?8:rules===modes.hard?22:14;
+ health=Math.max(0,health-hit);tracks='狼袭！生命 −'+hit;
+ }
+ continue;
+ }
+ const threats=predator?[]:animals.filter(b=>b.kind!=='rabbit'&&distanceTo(a,b)<=3);
+ const fleeing=threats.length||(!predator&&!indoors&&distanceTo(a,player)<=1);
+ if(!fleeing&&!attack&&turn%(predator?3:4))continue;
+ const rabbits=animals.filter(b=>b.kind==='rabbit').sort((b,c)=>distanceTo(a,b)-distanceTo(a,c));
+ const target=attack?player:predator?rabbits[0]:null;
+ const choices=[];
+ for(const [dx,dy] of Object.values(shifts)){
+ const nx=a.x+dx,ny=a.y+dy,tile=world[nx]?.[ny],other=animalAt(nx,ny);
+ if(!tile||tile.crop||blocks[key3(nx,ny,0)]||tile.type||tile.event||nx===x&&ny===y||other&&(!predator||other.kind!=='rabbit'))continue;
+ choices.push({x:nx,y:ny});
+ }
+ if(!choices.length)continue;
+ const safety=spot=>Math.min(...threats.map(t=>distanceTo(spot,t)),indoors?Infinity:distanceTo(spot,player));
+ const dest=fleeing?choices.sort((b,c)=>safety(c)-safety(b))[0]:target?choices.sort((b,c)=>distanceTo(b,target)-distanceTo(c,target))[0]:choices[Math.floor(random()*choices.length)];
+ const prey=animalAt(dest.x,dest.y);
+ if(prey){
+ animals.splice(animals.indexOf(prey),1);
+ if(!tracks&&!indoors)tracks=(a.kind==='wolf'?'狼':'狐狸')+'捕走了一只兔子。';
+ }
+ const now=performance.now(),from=animalPosition(a,now);
+ a.run={x:from.x,y:from.y,start:now,duration:fleeing||attack?230:360};
+ Object.assign(a,dest);
+ }
+}
+$('drink').onclick=()=>input('j');
+$('refill').onclick=()=>input('refill');
+$('burn').onclick=()=>input('burn');
+$('farm').onclick=()=>input('p');
+function cropLabel(crop){
+ const remaining=crop.ripe-turn;
+ return remaining>0?'胡萝卜还需 '+remaining+' 回合':'收获胡萝卜';
+}
+function farm(i,j){
+ const tile=world[i]?.[j];
+ if(!tile||tile.type||tile.entry||tile.ice||tile.event||blocks[key3(i,j,0)]||animalAt(i,j)){
+ note='选一块没有障碍的雪地种菜。';
+ }else if(tile.crop){
+ if(turn<tile.crop.ripe)note=cropLabel(tile.crop);
+ else{
+ delete tile.crop;food+=2;seeds+=2;note='收获胡萝卜，口粮 +2，种子 +2。';advance();
+ }
+ }else if(!seeds)note='种子用完了，收获成熟的胡萝卜可得种子。';
+ else{
+ seeds--;tile.crop={ripe:turn+1+3*turnsPerTick};
+ note='种下胡萝卜，3 刻后收获。';advance();
+ }
+ refresh();
+}
+function drawCrop(crop){
+ const stage=Math.min(3,3-Math.ceil((crop.ripe-turn)/turnsPerTick));
+ block(0,0,34,13,4,'#916044','#67432e','#543423');
+ for(const offset of [-17,0,17]){
+ const b=offset===0?-2:-7,h=6+stage*4;
+ if(stage===3)block(offset,b,5,3,8,'#ffb64c','#f27c2d','#c25921');
+ for(const d of [-1,1])poly([[offset,b-4],[offset+d*9,b-h],[offset+d*3,b-h-3]],d<0?'#438543':'#85c454');
+ }
+}
+$('hunt').onclick=()=>input('h');
+$('eat').onclick=()=>input('g');
+function random(){
+ randomState=(Math.imul(1664525,randomState)+1013904223)>>>0;
+ return randomState/4294967296;
+}
+function explore(tile){
+ const story={
+ '废弃木屋':'守林员日志 · 风暴切断了北坡的路。幸存者转移到了旧气象站。',
+ '神秘信号':'微弱的呼救 · “这里是旧气象站，还有两个人，听得到吗？”',
+ '遗落补给':'找到雪地物资箱，获得 3 木材和 2 石料。'
+ };
+ if(tile.event==='遗落补给'){wood+=3;stone+=2}
+ note=story[tile.event];journal.push(note);delete tile.event;
+}
+const workshop=[
+ {name:'木板',wood:1,repeat:true,effect:'拆成 4 块，可制作工作台或建房'},
+ {name:'工作台',planks:4,effect:'建在基地里，解锁工具制作'},
+ {name:'石斧',planks:2,stone:3,needs:'工作台',effect:'伐木更快，每棵多得 1 木材'},
+ {name:'石镐',planks:2,stone:3,needs:'工作台',effect:'采矿更快，每处多得 1 石料或煤炭'},
+ {name:'背包',wood:1,stone:1,effect:'每处多带回 1 石料'},
+ {name:'羊毛衣',wool:1,effect:'每 3 回合在野外少增 1 点寒冷'},
+ {name:'加厚羊毛衣',wool:2,needs:'羊毛衣',effect:'升级后每 3 回合在野外少增 3 点寒冷'},
+ {name:'提灯',wood:1,effect:'减轻夜间遮暗'}
+];
+function insulation(){return gear.includes('加厚羊毛衣')?3:Number(gear.includes('羊毛衣'))}
+function oreYield(){return 2+Number(gear.includes('石镐'))}
+function showKit(){
+ $('runInfo').textContent='种子 '+seed+' · '+rules.name+' · 木材 '+wood+' / 木板 '+planks+' / 石料 '+stone+' / 羊毛 '+wool+' / 胡萝卜种子 '+seeds+' / 口粮 '+food;
+ $('craft').replaceChildren();
+ for(const recipe of workshop){
+ const button=document.createElement('button');
+ const cost=[[recipe.wood,'木材'],[recipe.planks,'木板'],[recipe.stone,'石料'],[recipe.wool,'羊毛']].filter(([n])=>n).map(([n,label])=>n+' '+label).join(' + ');
+ const owned=gear.includes(recipe.name);
+ button.textContent=recipe.name+' · '+recipe.effect+'（'+(owned?'已制作':cost+(recipe.needs?'，需要'+recipe.needs:''))+'）';
+ button.disabled=owned||(!indoors&&!recipe.repeat)||(recipe.needs&&!gear.includes(recipe.needs))||wood<(recipe.wood||0)||planks<(recipe.planks||0)||stone<(recipe.stone||0)||wool<(recipe.wool||0);
+ button.onclick=()=>{
+ if(button.disabled)return;
+ button.disabled=true;
+ wood-=recipe.wood||0;planks-=recipe.planks||0;stone-=recipe.stone||0;wool-=recipe.wool||0;
+ if(recipe.repeat)planks+=4;else gear.push(recipe.name);
+ refresh();showKit();
+ };
+ $('craft').append(button);
+ }
+ $('logbook').textContent=journal.join('　')||'尚未找到记录。木材可随时拆成木板，进入木屋后可搭工作台并制作装备。';
+}
+const storage={
+ read(key){
+ try{return JSON.parse(localStorage.getItem('frost2.'+key))}catch{return null}
+ },
+ write(key,value){
+ try{localStorage.setItem('frost2.'+key,JSON.stringify(value));return true}catch{return false}
+ }
+};
+function snapshot(){
+ return {blockHeight,turnsPerDay,seeds,altitude,px,py,blocks,planks,travel,water,drinks,coal,animals,health,hunger,food,seed,randomState,world,x,y,heading,firstPerson,wood,stone,wool,hasBed,indoors,home,chill,turn,forecast,fuel,repairs,gear,journal,pending,mission,schedule,resolved,blanket,report,mode:$('mode').value,walkDuration};
+}
+$('openKit').onclick=()=>{
+ if(phase!=='play'||nextAction)return;
+ $('kitStatus').textContent=indoors?'材料足够时可制作。':'进入木屋可制作装备。';
+ showKit();$('kit').showModal();
+};
+$('closeKit').onclick=()=>$('kit').close();
+$('speed').onchange=()=>{walkDuration=Number($('speed').value)};
+$('saveRun').onclick=()=>{
+ $('kitStatus').textContent=storage.write('save',snapshot())?'已保存。刷新后在开场选择继续。':'浏览器未允许本地存储。';
+};
+$('resume').onclick=()=>{
+ const saved=storage.read('save');
+ if(!saved||!modes[saved.mode]||saved.world?.length!==size)return;
+ ({water,drinks,coal,animals,health,hunger,food,seed,randomState,world,x,y,heading,wood,stone,wool,hasBed,indoors,home,chill,turn,forecast,fuel,repairs,gear,journal,pending,mission,schedule,resolved,blanket,report,walkDuration}=saved);
+ seeds=saved.seeds??3;plantMode=false;
+ if(!saved.turnsPerDay){
+ turn*=3;schedule=schedule.map(t=>t*3);
+ if(mission)mission.deadline*=3;
+ for(const a of animals)if(a.ready)a.ready*=3;
+ }
+ for(const a of animals)delete a.run;
+ if(gear.includes('工具'))gear=gear.map(item=>item==='工具'?'石斧':item);
+ altitude=(saved.altitude??0)*blockHeight/(saved.blockHeight??blockHeight);verticalSpeed=0;
+ px=saved.px??x;py=saved.py??y;blocks=saved.blocks??{};planks=saved.planks??0;travel=saved.travel??0;clearMovement();
+ $('mode').value=saved.mode;rules=modes[saved.mode];$('speed').value=String(walkDuration);
+ step=harvest=nextAction=deathStart=null;phase='play';note='已恢复存档。';
+ $('notice').close();enableSound();
+ if(saved.firstPerson!==firstPerson)changeView();else refresh();
+};
+function showRecord(){
+ const stats=storage.read('stats')||{runs:0,wins:0,best:0};
+ if(phase!=='ready'){
+ stats.runs++;if(phase==='won')stats.wins++;
+ stats.best=Math.max(stats.best,turn);
+ storage.write('stats',stats);
+ }
+ $('history').textContent='通关 '+stats.wins+' / '+stats.runs+' 局 · 最长生存 '+stats.best+' 回合'+(phase==='ready'?'':' · 种子 '+seed+' · 本局 '+turn+' 回合');
+ $('resume').hidden=!storage.read('save');
+}
+const modes={
+ easy:{name:'探索',stride:3,cold:10,units:8,logs:3,extra:0},
+ normal:{name:'生存',stride:2,cold:16,units:5,logs:2,extra:0},
+ hard:{name:'极寒',stride:1,cold:20,units:4,logs:2,extra:1}
+};
+let rules=modes.normal,forecast=[],fuel=0,repairs=0;
+function showMode(){
+ const m=modes[$('mode').value];
+ $('modeInfo').textContent='累计走 '+m.stride+' 格消耗 1 回合。每棵树获得 '+m.logs+' 木材，1 木材提供 '+m.units+' 点燃料。第五天室外每 3 回合增加 '+m.cold+' 点寒冷值。';
+}
+$('mode').onchange=showMode;
+$('feed').onclick=()=>input('feed');
+$('fix').onclick=()=>input('fix');
+function weather(day=Math.floor(turn/turnsPerDay)){return forecast[day]||'晴天'}
+function damage(){
+ if(turn>=stormStart+30&&repairs===1)return '屋顶';
+ if(turn>=stormStart+15&&repairs===0)return '窗户';
+ return '';
+}
+function supplies(){return Math.max(0,Math.ceil((Math.ceil((dawn-Math.max(turn,stormStart))/survivalInterval)-fuel)/rules.units)-2*coal)+2-repairs}
+let audioContext,wind,noiseBuffer,unmuted=true;
+function noise(type,frequency,level,duration){
+ const audio=audioContext,source=audio.createBufferSource(),filter=audio.createBiquadFilter(),gain=audio.createGain();
+ source.buffer=noiseBuffer;source.loop=true;filter.type=type;filter.frequency.value=frequency;
+ source.connect(filter);filter.connect(gain);gain.connect(audio.destination);
+ gain.gain.value=level;source.start();
+ if(duration){
+ gain.gain.exponentialRampToValueAtTime(.0001,audio.currentTime+duration);
+ source.stop(audio.currentTime+duration);
+ }
+ return gain.gain;
+}
+function soundEffect(kind){
+ if(!audioContext||!unmuted)return;
+ if(kind==='radio')noise('bandpass',2200,.32,.48);
+ if(kind==='step')noise('lowpass',1250,.38,.23);
+ if(kind==='fire')noise('highpass',1400,.045,.09);
+}
+function updateWind(){
+ if(!wind)return;
+ const volume=weather()==='暴风雪'?.32:weather()==='降雪'?.13:.05;
+ wind.setTargetAtTime(unmuted&&phase==='play'?volume*(indoors?.12:1):0,audioContext.currentTime,.3);
+}
+function enableSound(){
+ if(!unmuted||!window.AudioContext)return;
+ if(!audioContext){
+ audioContext=new AudioContext();
+ noiseBuffer=audioContext.createBuffer(1,audioContext.sampleRate*2,audioContext.sampleRate);
+ const samples=noiseBuffer.getChannelData(0);
+ for(let i=0;i<samples.length;i++)samples[i]=Math.random()*2-1;
+ wind=noise('lowpass',480,0);
+ }
+ audioContext.resume();updateWind();
+}
+$('sound').onclick=()=>{
+ unmuted=!unmuted;$('sound').textContent='环境音 · '+(unmuted?'开':'关');
+ if(unmuted)enableSound();updateWind();
+};
+let wool=0,hasBed=false,sheepStart=0;
+function sheepPosition(now){
+ return 50-48*Math.cos((now-sheepStart)*.003);
+}
+$('retreat').onclick=()=>$('sheep').close();
+$('strike').onclick=()=>{
+ if(!$('sheep').open)return;
+ $('sheep').close();
+ if(Math.abs(sheepPosition(performance.now())-50)<=12){
+ world[x][y].type='';wool++;note='获得 1 份羊毛。回基地用 4 木材和 1 羊毛制床。';advance();
+ }else{
+ if(rules!==modes.hard){
+ const penalty=rules===modes.easy?8:20;
+ health=Math.max(0,health-penalty);
+ note='羊撞了你一下，损失 '+penalty+' 点血量。';
+ advance();refresh();return;
+ }
+ phase='defeated';note='雪原羊反击了，你没能躲开。';
+ startDeath();
+ }
+ refresh();
+};
+$('bed').onclick=()=>input('bed');
+function useBed(){
+ if(!hasBed){
+ if(wool<1||wood<4){note='还需 '+Math.max(0,4-wood)+' 木材、'+Math.max(0,1-wool)+' 羊毛。小地图上的粉色格是羊。';return}
+ wood-=4;wool--;hasBed=true;note='睡眠每 3 回合消耗 1 饱食度和 2 水分。炉火燃烧时每 3 回合恢复 3 血量。任务照常计时。';return;
+ }
+ const start=turn,initialHealth=health;
+ if(damage()){note='先修好'+damage()+'再睡觉。';return}
+ while(turn<start+6&&phase==='play'&&!$('notice').open){
+ advance(true);
+ if((turn>=stormStart&&!fuel)||water<=6||hunger<=4)break;
+ }
+ if(phase!=='play')return;
+ note='睡了 '+(turn-start)+' 回合，血量变化 '+(health-initialHealth)+'。'+(mission?'无线电任务还剩 '+(mission.deadline-turn)+' 回合。':'');
+}
+const threshold=40;
+const turnsPerTick=5,ticksPerDay=9,turnsPerDay=turnsPerTick*ticksPerDay;
+const survivalInterval=3;
+function tickOfDay(){return Math.floor(turn%turnsPerDay/turnsPerTick)}
+function daylight(){
+ const tick=tickOfDay();
+ return tick===0?'黎明':tick<=3?'白天':tick===4?'黄昏':'夜晚';
+}
+const stormStart=4*turnsPerDay;
+const dawn=5*turnsPerDay;
+function isNight(){return tickOfDay()>=5}
+let deathStart=null;
+function startDeath(){
+ nextAction=null;
+ deathStart=performance.now();
+}
+function drawDeath(now){
+ const elapsed=Math.max(0,now-deathStart);
+ const frozen=phase==='lost';
+ const duration=frozen?2200:1550;
+ const progress=Math.min(1,elapsed/duration);
+ ctx.save();
+ ctx.setTransform(1,0,0,1,0,viewMargin);
+ if(frozen){
+ const growth=Math.min(1,progress*1.5);
+ const frost=ctx.createRadialGradient(500,300,0,500,300,620);
+ frost.addColorStop(0,'#4e98bf22');frost.addColorStop(1,'#b1eeff');
+ ctx.globalAlpha=growth;ctx.fillStyle=frost;ctx.fillRect(0,-viewMargin,1000,mapCanvas.height);
+ for(let side=0;side<4;side++){
+ ctx.save();ctx.translate(500,300);ctx.rotate(side*Math.PI/2);
+ const half=side%2?300:500,edge=side%2?-500:-300;
+ for(let i=-half;i<half;i+=32){
+ const length=growth*(88+145*Math.sin(i*7+side)**2);
+ poly([[i-17,edge],[i+41,edge],[i+12,edge+length]],'#cff5ffad');
+ poly([[i-17,edge],[i+8,edge],[i+12,edge+length]],'#83ccea99');
+ }
+ ctx.restore();
+ }
+ }else if(phase==='defeated'){
+ const charge=Math.min(1,elapsed/850);
+ const scale=(firstPerson?9:2)+25*charge**3;
+ ctx.save();ctx.translate(500,315+scale*22-26*Math.abs(Math.sin(charge*9)));
+ ctx.scale(scale,scale);drawSheep(now);ctx.restore();
+ }
+ const fade=Math.max(0,(progress-.52)/.48);
+ ctx.globalAlpha=fade*fade*(3-2*fade);
+ ctx.fillStyle='#06121c';ctx.fillRect(0,-viewMargin,1000,mapCanvas.height);ctx.restore();
+ if(progress===1){
+ deathStart=null;
+ announce(phase==='injured'?'血量耗尽 · 游戏结束':frozen?'你因失温死亡 · 游戏结束':'被羊反杀 · 游戏结束',note+' 已完成 '+resolved+' / 3 项无线电任务。','再玩一局');
+ }
+}
+function announce(title,description,button='继续'){
+ $('startOptions').hidden=$('history').hidden=phase==='play';
+ if(phase!=='play')showRecord();
+ $('settings').hidden=phase==='play';
+ if(!$('settings').hidden)showMode();
+ $('noticeTitle').textContent=title;
+ $('noticeText').textContent=description;
+ $('confirmNotice').textContent=button;
+ $('notice').showModal();
+}
+$('confirmNotice').onclick=()=>{
+ enableSound();
+ $('notice').close();
+ if(phase!=='play')input('e');
+};
+$('warm').onclick=()=>input(' ');
+let lookOffset=0,pitch=0,drag=null;
+let altitude=0,verticalSpeed=0;
+let px=5,py=5,pace=0,travel=0,motion=0,previousTime=0;
+const keys=new Set();
+let lastForward=-Infinity;
+let mine=false,mineKey='',mineStart=0,mined=0,blocks={},planks=0,face=null,ground=null;
+const key3=(i,j,z)=>[i,j,z].join(',');
+function stopMine(){mine=false;mineKey='';mined=0}
+window.addEventListener('pointerup',stopMine);
+const blockHeight=.64,bodyHeight=.49;
+function underfoot(){
+ let floor=0;
+ for(let z=0;z<=4;z++){
+ const top=(z+1)*blockHeight;
+ if(top<=altitude+.0001&&blocks[key3(x,y,z)])floor=top;
+ }
+ return floor;
+}
+function jump(){
+ if(freeToPlay()&&firstPerson&&!indoors&&verticalSpeed===0&&altitude<=underfoot()+.0001)verticalSpeed=3.95;
+}
+function verticalMotion(seconds){
+ const floor=underfoot();
+ if(!verticalSpeed&&altitude===floor)return;
+ const next=altitude+verticalSpeed*seconds-5*seconds*seconds;
+ if(verticalSpeed>0){
+ for(let z=0;z<=4;z++){
+ const ceiling=z*blockHeight;
+ if(blocks[key3(x,y,z)]&&altitude+bodyHeight<=ceiling+.0001&&next+bodyHeight>=ceiling){
+ altitude=ceiling-bodyHeight;verticalSpeed=0;return;
+ }
+ }
+ }
+ altitude=Math.max(floor,next);
+ verticalSpeed=altitude===floor?0:verticalSpeed-10*seconds;
+}
+function countTravel(distance){
+ travel+=distance;
+ if(travel+1e-8<rules.stride)return false;
+ travel=Math.max(0,travel-rules.stride);advance();return true;
+}
+function motionFrame(now){
+ const dt=Math.max(0,Math.min(50,now-previousTime));previousTime=now;
+ if(!freeToPlay()||!firstPerson||indoors)return;
+ verticalMotion(dt/1000);
+ const f=Number(keys.has('w'))-Number(keys.has('s')),r=Number(keys.has('d'))-Number(keys.has('a'));
+ const speed=keys.has('shift')?.45:keys.has('sprint')?1.6:1;
+ const angle=(heading+lookOffset)*Math.PI/2,d=speed*dt/walkDuration/Math.max(1,Math.hypot(f,r));
+ const dx=(-f*Math.cos(angle)+r*Math.sin(angle))*d,dy=(-f*Math.sin(angle)-r*Math.cos(angle))*d;
+ const clear=(a,b)=>{
+ const i=Math.round(a),j=Math.round(b);
+ if(!world[i]?.[j])return false;
+ for(let z=Math.floor((altitude+.00001)/blockHeight);z<=Math.floor((altitude+bodyHeight-.00001)/blockHeight);z++)if(blocks[key3(i,j,z)])return false;
+ return true;
+ };
+ const ox=px,oy=py;
+ if(clear(px+dx+Math.sign(dx)*.15,py))px+=dx;
+ if(clear(px,py+dy+Math.sign(dy)*.15))py+=dy;
+ x=Math.round(px);y=Math.round(py);
+ const moved=Math.hypot(px-ox,py-oy);
+ motion+=(Number(moved>.0001)-motion)*Math.min(1,dt/80);pace+=moved;
+ if(Math.floor(pace)>Math.floor(pace-moved))soundEffect('step');
+ if(countTravel(moved))refresh()
+ if(mine&&freeToPlay()){
+ draw(now);const tile=aimed&&world[aimed.i][aimed.j];
+ const target=face?.key||(tile&&['pine','coal','rock'].includes(tile.type)?[aimed.i,aimed.j,tile.type].join(','):'');
+ if(target!==mineKey){mineKey=target;mineStart=now}
+ const fast=face||tile?.type==='pine'?gear.includes('石斧'):gear.includes('石镐');
+ mined=target?Math.min(1,(now-mineStart)/(fast?420:700)):0;
+ if(mined>=1){interactWorld(0);mineKey='';mined=0}
+ }
+}
+const mapCanvas=$('map');
+let viewMargin=0;
+function fitViewport(){
+ const ratio=mapCanvas.clientHeight/mapCanvas.clientWidth||.6;
+ const height=firstPerson&&!indoors?Math.round(1000*ratio):600;
+ if(mapCanvas.height!==height)mapCanvas.height=height;
+ viewMargin=(height-600)/2;
+}
+$('bob').onchange=()=>refresh();
+let aimed=null,aimedRabbit=null,mouseFallback=false;
+function freeToPlay(){return phase==='play'&&!document.querySelector('dialog[open]')}
+function look(dx,dy){
+ const angle=heading+lookOffset+Math.max(-90,Math.min(90,dx))/610;
+ heading=((Math.round(angle)%4)+4)%4;lookOffset=angle-Math.round(angle);
+ pitch=Math.max(-175,Math.min(175,pitch-dy*.65));
+}
+document.addEventListener('mousemove',e=>{
+ if(document.pointerLockElement===mapCanvas&&firstPerson&&!indoors&&freeToPlay())look(e.movementX,e.movementY);
+});
+mapCanvas.oncontextmenu=e=>e.preventDefault();
+mapCanvas.onpointerdown=e=>{
+ if(!firstPerson||indoors||!freeToPlay())return;
+ if(document.pointerLockElement!==mapCanvas&&!mouseFallback){
+ if(mapCanvas.requestPointerLock){
+ try{mapCanvas.requestPointerLock()?.catch(()=>{mouseFallback=true})}catch{mouseFallback=true}
+ }else mouseFallback=true;
+ return;
+ }
+ if(e.button===0&&nearbyRabbit()){
+ draw(performance.now());
+ if(aimedRabbit){input('h');return}
+ }
+ if(mouseFallback&&e.button===0){mine=true;drag={x:e.clientX,y:e.clientY,moved:false};mapCanvas.setPointerCapture(e.pointerId);return}
+ if(e.button===0)mine=true;else interactWorld(e.button);
+};
+mapCanvas.onpointermove=e=>{
+ if(!drag)return;
+ const dx=e.clientX-drag.x,dy=e.clientY-drag.y;
+ drag.moved||=!!(dx||dy);look(dx,dy);drag.x=e.clientX;drag.y=e.clientY;
+};
+mapCanvas.onpointerup=()=>{stopMine();drag=null};
+mapCanvas.onlostpointercapture=()=>{drag=null};
+function clearMovement(){lastForward=-Infinity;keys.clear();stopMine();nextAction=null}
+window.addEventListener('blur',clearMovement);
+document.addEventListener('pointerlockchange',clearMovement);
+new MutationObserver(()=>{
+ if(document.querySelector('dialog[open]')||indoors||!firstPerson||phase!=='play'){
+ clearMovement();if(document.pointerLockElement===mapCanvas)document.exitPointerLock();
+ }
+}).observe(document.body,{subtree:true,attributes:true,attributeFilter:['open']});
+function placeBlock(i,j,z){
+ const tile=world[i]?.[j];
+ const overlapsPlayer=Math.abs(px-i)<.65&&Math.abs(py-j)<.65&&
+ altitude<(z+1)*blockHeight-.00001&&altitude+bodyHeight>z*blockHeight+.00001;
+ if(overlapsPlayer){note='往旁边挪一点，木块会挡住你。';return}
+ if(!tile||z<0||z>4||tile.ice||tile.type||tile.event||tile.crop||blocks[key3(i,j,z)]){
+ note='这里无法放置。';return;
+ }
+ if(!planks){
+ if(!wood){note='先按住左键伐木。1 木材可拆成 4 木块。';return}
+ wood--;planks=4;
+ }
+ planks--;blocks[key3(i,j,z)]=[i,j,z];note='已放木块，剩余 '+planks+' 块。';checkShelter();
+}
+function checkShelter(){
+ if(home&&world[home[0]][home[1]].type==='hut')return;
+ if(home){delete world[home[0]][home[1]].entry;home=null}
+ // A roofed interior can have any footprint, with one open cell as a door.
+ const roofs=new Set(Object.values(blocks).filter(([i,j,z])=>z>0&&!blocks[key3(i,j,0)])
+ .map(([i,j])=>key3(i,j,1)));
+ const visited=new Set();
+ for(const roof of roofs){
+ const [sx,sy]=roof.split(',').map(Number);
+ if(visited.has(key3(sx,sy,1)))continue;
+ const room=[[sx,sy]],openings=new Set();visited.add(key3(sx,sy,1));
+ for(let n=0;n<room.length;n++){
+ const [i,j]=room[n];
+ for(const [dx,dy] of Object.values(shifts)){
+ const a=i+dx,b=j+dy,k=key3(a,b,1);
+ if(blocks[key3(a,b,0)])continue;
+ if(!roofs.has(k))openings.add(key3(a,b,0));
+ else if(!visited.has(k)){visited.add(k);room.push([a,b])}
+ }
+ }
+ if(openings.size===1){
+ const [i,j]=[...openings][0].split(',').map(Number);
+ const tile=world[i]?.[j];if(!tile||tile.type||tile.ice||tile.event)continue;
+ // An uncovered tile surrounded by walls or roof is a skylight, not an exit.
+ if(!Object.values(shifts).some(([dx,dy])=>{
+ const a=i+dx,b=j+dy;
+ return world[a]?.[b]&&!blocks[key3(a,b,0)]&&!roofs.has(key3(a,b,1));
+ }))continue;
+ tile.entry=true;home=[i,j];note='基地完成。对准门口右键进入。';return;
+ }
+ }
+}
+const focal=430;
+function projectPolygon(vertices,horizon){
+ const clipped=[];
+ for(let n=0;n<vertices.length;n++){
+ const p=vertices[n],q=vertices[(n+1)%vertices.length];
+ if(p[2]>=.1)clipped.push(p);
+ if((p[2]>=.1)!==(q[2]>=.1)){
+ const t=(.1-p[2])/(q[2]-p[2]);
+ clipped.push(p.map((v,k)=>v+t*(q[k]-v)));
+ }
+ }
+ return clipped.map(([side,height,depth])=>[500+focal*side/depth,horizon+(144+430*(altitude-height))/depth]);
+}
+function blockFaces(cameraX,cameraY,fx,fy,rx,ry,horizon){
+ face=null;
+ const faces=[];
+ for(const [key,[i,j,z]] of Object.entries(blocks)){
+ const corners=[];
+ for(let h=0;h<2;h++)for(let n=0;n<4;n++){
+ const u=i+[-.5,.5,.5,-.5][n]-cameraX,v=j+[-.5,-.5,.5,.5][n]-cameraY;
+ corners.push([u*rx+v*ry,(z+h)*.64,u*fx+v*fy+.46]);
+ }
+ const sides=[
+ [[0,1,5,4],[0,-1,0],'#98623c'],[[1,2,6,5],[1,0,0],'#af7545'],
+ [[2,3,7,6],[0,1,0],'#885532'],[[3,0,4,7],[-1,0,0],'#bd8452'],
+ [[4,5,6,7],[0,0,1],'#d7a675'],[[0,1,2,3],[0,0,-1],'#68432d']
+ ];
+ for(const [indices,[dx,dy,dz],color] of sides){
+ const ex=cameraX-fx*.46,ey=cameraY-fy*.46;
+ if((ex-i-dx*.5)*dx+(ey-j-dy*.5)*dy+(.335+altitude-(z+.5+dz*.5)*.64)*dz<=0)continue;
+ if(blocks[key3(i+dx,j+dy,z+dz)])continue;
+ const points=projectPolygon(indices.map(n=>corners[n]),horizon);
+ if(points.length<3)continue;
+ faces.push({points,color,key,next:[i+dx,j+dy,z+dz],depth:indices.reduce((sum,n)=>sum+corners[n][2],0)/4,i,j});
+ }
+ }
+ return faces;
+}
+function paintFace(f){
+ poly(f.points,f.color);ctx.lineWidth=1.4;ctx.strokeStyle='#613e2b';ctx.stroke();
+ if(f.points.length===4){
+ const [a,b,c,d]=f.points;
+ ctx.strokeStyle='#58341955';ctx.lineWidth=1.5;
+ for(const t of [.24,.49,.74]){
+ ctx.beginPath();ctx.moveTo(a[0]+(d[0]-a[0])*t,a[1]+(d[1]-a[1])*t);
+ ctx.lineTo(b[0]+(c[0]-b[0])*t,b[1]+(c[1]-b[1])*t);ctx.stroke();
+ }
+ }
+ let inside=false;
+ for(let i=0,j=f.points.length-1;i<f.points.length;j=i++){
+ const [ax,ay]=f.points[i],[bx,by]=f.points[j];
+ if((ay>300)!==(by>300)&&500<(bx-ax)*(300-ay)/(by-ay)+ax)inside=!inside;
+ }
+ if(inside){aimedRabbit=null;aimed=null;ground=null;face=Math.hypot(f.i-x,f.j-y)<=3?f:null}
+}
+function collectResource(i,j){
+ const tile=world[i][j];
+ harvest={x:i,y:j,type:tile.type,start:performance.now()};
+ if(tile.type==='pine'){const n=rules.logs+Number(gear.includes('石斧'));wood+=n;note='获得 '+n+' 木材'}
+ if(tile.type==='rock'){const n=oreYield()+Number(gear.includes('背包'));stone+=n;note='获得 '+n+' 石料'}
+ if(tile.type==='coal'){coal+=oreYield();note='获得 '+oreYield()+' 煤炭'}
+ tile.type='';advance();
+}
+function interactWorld(button){
+ draw(performance.now());
+ if(face){
+ if(button===0){delete blocks[face.key];planks++;note='拆回 1 木块';checkShelter();advance()}
+ else if(button===2){if(plantMode)note='请对准雪地播种。';else placeBlock(...face.next)}
+ refresh();return;
+ }
+ if(button===2&&ground&&(!aimed||!world[aimed.i][aimed.j].type&&!world[aimed.i][aimed.j].event&&!world[aimed.i][aimed.j].entry)){
+ if(plantMode||world[ground.i]?.[ground.j]?.crop){farm(ground.i,ground.j);return}
+ placeBlock(ground.i,ground.j,0);refresh();return;
+ }
+ if(!aimed){note='对准两格内的树、矿石或雪地。';refresh();return}
+ const {i,j}=aimed,tile=world[i][j];
+ if(button===0&&['pine','rock','coal'].includes(tile.type)){
+ collectResource(i,j);
+ }else if(button===2){
+ if(tile.type==='hut'||tile.entry){x=px=i;y=py=j;step=null;altitude=verticalSpeed=0;indoors=true;document.exitPointerLock?.();note='已进入木屋。'}
+ else if(tile.event){explore(tile);advance()}
+
+ }
+ refresh();
+}
+$('menuButton').onclick=()=>{if(phase==='play'&&deathStart===null)$('actions').showModal()};
+$('closeActions').onclick=()=>$('actions').close();
+$('actions').addEventListener('click',e=>{if(e.target.closest('button')&&$('actions').open)$('actions').close()},true);
+const arrows={arrowup:'w',arrowdown:'s',arrowleft:'a',arrowright:'d'};
+function keyName(key){return $('bindings').value==='arrows'?({w:'↑',s:'↓',a:'←',d:'→'})[key]:key.toUpperCase()}
+$('bindings').onchange=()=>updateLabels();
+function updateLabels(){
+ const labels=firstPerson?['前进','右移','后退','左移']:['↖','↗','↘','↙'];
+ directions.forEach((key,i)=>document.querySelector('[data-key="'+key+'"]').textContent=keyName(key)+' '+labels[i]);
+}
+const directions=['w','d','s','a'];
+function changeView(){
+ px=x;py=y;altitude=verticalSpeed=0;clearMovement();firstPerson=!firstPerson;
+ $('turns').style.display=firstPerson?'grid':'none';
+ $('viewMode').textContent=firstPerson?'V　切换俯视':'V　切换第一人称';
+ updateLabels();
+ refresh();
+}
+const missions=[
+ {id:'escort',name:'迷路的勘探员',action:'接应队员',brief:'到黄旗处接应队员，再送回发报点。队员带着 3 份石料。'},
+ {id:'repair',name:'雪橇断轴',action:'修理雪橇',brief:'带 2 木材到黄旗处修雪橇，换取保暖毯。之后每 3 回合在野外少损失 2 点热量。'},
+ {id:'cache',name:'融化积雪',action:'调整反射镜',brief:'用阳光融化补给箱上的积雪，获得 2 木材和 15 点热量。'},
+ {id:'survey',name:'风速仪停摆',action:'校准仪器',brief:'在绿区锁定三次读数，获得暖贴，恢复 25 点热量。'}
+];
+let pending,mission,schedule,resolved,blanket,report;
+function updateRadio(){
+ if(mission&&turn>=mission.deadline){
+ report=mission.name+'已超时。';mission=null;
+ if(phase==='play'){phase='failed';note=report+'本局需要完成全部 3 项无线电任务。'}
+ }
+ if(phase!=='play'||!schedule.includes(turn))return;
+ const index=turn===schedule[0]?pending.findIndex(item=>item.id==='cache'):Math.floor(random()*pending.length);
+ const spec=pending.splice(index,1)[0],spots=[],near=[];
+ const queue=[[x,y,0]],seen=new Set([key3(x,y,0)]);
+ for(let k=0;k<queue.length;k++){
+ const [i,j,d]=queue[k];
+ if(d>=2)spots.push([i,j]);else if(d)near.push([i,j]);
+ if(d===3)continue;
+ for(const [dx,dy] of Object.values(shifts)){
+ const a=i+dx,b=j+dy,key=key3(a,b,0);
+ if(!world[a]?.[b]||seen.has(key)||blocks[key])continue;
+ seen.add(key);queue.push([a,b,d+1]);
+ }
+ }
+ const candidates=spots.length?spots:near;
+ const [tx,ty]=candidates.length?candidates[Math.floor(random()*candidates.length)]:[x,y];
+ mission={...spec,tx,ty,origin:[x,y],stage:0,deadline:turn+turnsPerDay};
+ soundEffect('radio');
+ report='';
+}
+function respond(solved=false){
+ if(!mission||x!==mission.tx||y!==mission.ty)return false;
+ if(mission.id==='repair'&&wood<2){note='修理还需要 2 木材。';return false}
+ if(!solved&&['cache','survey','repair'].includes(mission.id)){openChallenge();return false}
+ if(mission.id==='escort'&&!mission.stage){
+ mission.stage=1;[mission.tx,mission.ty]=mission.origin;note='队员跟上了，带他回到新的黄旗处。';return true;
+ }
+ const reward={escort:'获得 3 石料',repair:'获得保暖毯',cache:'获得 2 木材，回暖 15 点',survey:'回暖 25 点'}[mission.id];
+ if(mission.id==='escort')stone+=3;
+ if(mission.id==='repair'){wood-=2;blanket=true}
+ if(mission.id==='cache')wood+=2;
+ chill=Math.max(0,chill-(mission.id==='cache'?15:mission.id==='survey'?25:0));
+ report=mission.name+'完成 · '+reward;note=report;resolved++;mission=null;return true;
+}
+function walkingCamera(now){
+ if(!step)return {cameraX:x,cameraY:y,progress:1};
+ const progress=Math.min(1,Math.max(0,(now-step.start)/walkDuration));
+ const blend=progress*progress*(3-2*progress);
+ return {cameraX:step.fromX+(x-step.fromX)*blend,cameraY:step.fromY+(y-step.fromY)*blend,progress};
+}
+function position(now){
+ const targetX=510+(x-y)*42,targetY=130+(x+y)*21-world[x][y].height;
+ const p=step?Math.min(1,Math.max(0,(now-step.start)/walkDuration)):1;
+ if(p===1)return [targetX,targetY,0];
+ const blend=p*p*(3-2*p);
+ return [step.px+(targetX-step.px)*blend,step.py+(targetY-step.py)*blend,Math.sin(p*Math.PI*2)];
+}
+function reset(){
+seeds=3;plantMode=false;water=100;drinks=3;coal=0;animals=[];health=100;hunger=100;food=2;tracks='';
+ seed=$('seed').value.trim()||String(Math.floor(Math.random()*900000+100000));
+ randomState=2166136261;
+ for(const c of seed)randomState=Math.imul(randomState^c.charCodeAt(0),16777619)>>>0;
+ gear=[];journal=[];
+ fuel=repairs=0;
+ forecast=['晴天',random()<.5?'降雪':'晴天',random()<.5?'降雪':'晴天','降雪','暴风雪'];
+ deathStart=null;
+ wool=0;hasBed=false;
+ indoors=false;
+ nextAction=null;
+ pending=missions.slice();mission=null;schedule=[2+Math.floor(random()*2),turnsPerDay+3,3*turnsPerDay];resolved=0;blanket=false;report='';
+ altitude=verticalSpeed=0;blocks={};planks=0;px=py=5;travel=pace=motion=0;clearMovement();step=null;harvest=null;facing=1;heading=0;lookOffset=pitch=0;
+ world=Array.from({length:size},(_,i)=>Array.from({length:size},(_,j)=>{
+ let r=random(), ice=j===2+Math.round(Math.sin(i*.65));
+ return {ice,type:ice?'':r<.24?'pine':r<.37?'rock':'',height:ice?0:8+Math.floor(random()*3)*2,speck:random()};
+ }));
+ x=y=5;world[x][y].type='';world[4][5].type='pine';world[6][5].type='pine';world[5][6].type='rock';
+ for(const [i,j] of [[5,7],[2,6],[8,8]])world[i][j].type='sheep';
+ for(const [i,j] of [[4,7],[6,7],[4,6],[6,6],[3,5],[7,5],[5,8]])world[i][j].type='pine';
+ for(const [i,j] of [[3,6],[7,4]])world[i][j].type='coal';
+ const sites=world.flat().filter(t=>!t.type&&!t.ice&&t!==world[5][5]);
+ for(const event of ['废弃木屋','遗落补给','神秘信号','煤矿','煤矿','煤矿']){
+ const site=sites.splice(Math.floor(random()*sites.length),1)[0];
+ if(site){if(event==='煤矿')site.type='coal';else site.event=event}
+ }
+ for(const kind of ['wolf','wolf','fox','fox',...Array(9).fill('rabbit')])spawnAnimal(kind);
+ wood=stone=turn=0;chill=0;phase='ready';home=null;note='探索走 3 格、生存走 2 格、极寒走 1 格消耗一回合。每天有 9 刻，每刻 5 回合。';refresh();
+}
+function advance(sleeping=false){
+ const before=chill;
+ const stormNow=turn>=stormStart;
+ const heated=fuel>0;
+ const cold=stormNow?rules.cold:(isNight()?4:2)+rules.extra+(weather()==='降雪'?1:0);
+ const loss=indoors?((heated?0:stormNow?8:2)+(damage()?5:0)):Math.max(0,cold-(blanket?2:0)-insulation());
+ turn++;
+ if(turn%survivalInterval===0){
+ if(stormNow&&heated)fuel--;
+ chill=Math.min(100,chill+loss);
+ hunger=Math.max(0,hunger-(sleeping?1:2));
+ water=Math.max(0,water-(sleeping?2:3));
+ if(sleeping&&heated&&hunger&&water&&chill<100)health=Math.min(100,health+3);
+ if(!hunger||!water)health=Math.max(0,health-(!water?10:8));
+ }
+ wildlifeTurn();
+ if(health===0){phase='injured';note=!water?'脱水耗尽了生命值。':!hunger?'饥饿耗尽了生命值。':'你没能逃离狼群。'}
+ else if(chill>=100){chill=100;phase='lost';note='寒冷值达到 100。下次记得提前进屋取暖。'}
+ else if(turn>=dawn){
+ phase=indoors&&resolved===schedule.length&&repairs===2&&heated?'won':'failed';
+ note=phase==='won'?'无线电恢复了。救援队收到你的信号，正在赶往基地。':resolved<3?'仍有无线电任务未完成。':repairs<2?'基地没有修复完成。':!indoors?'救援队抵达时，你还在基地外。最后一回合请进屋等待。':'黎明前最后一回合炉火熄灭了。';
+ }
+ updateRadio();
+ if(phase==='won'&&journal.some(t=>t.includes('守林员'))&&journal.some(t=>t.includes('呼救'))){
+ note='隐藏结局 · 雪线之外。你把日志和呼救坐标交给救援队，气象站的两名幸存者也登上了直升机。';
+ }
+ if(phase==='lost'||phase==='injured')startDeath();
+ else if(phase!=='play'){
+ const ending={won:'生存成功 · 第六天黎明',failed:'任务失败 · 游戏结束'};
+ announce(ending[phase],note+' 已完成 '+resolved+' / 3 项无线电任务。','再玩一局');
+ }else if(turn===stormStart-turnsPerDay){
+ announce('第四天 · 风暴预警','明天无线电将中断。今天完成最后一项任务，建好木屋，另备 '+supplies()+' 木材供炉火和两次维修使用。');
+ }else if(turn===stormStart+15||turn===stormStart+30){
+ announce('风暴损坏了'+(turn===stormStart+15?'窗户':'屋顶'),'回基地点击维修，每处消耗 1 木材。破损期间每 3 回合在室内额外增加 5 点寒冷值。'+(chill>threshold?'寒冷值超过 40。':''));
+ }else if(stormNow&&heated&&!fuel){
+ announce('炉火熄灭了','请在基地添柴。距黎明还有 '+(dawn-turn)+' 回合。'+(chill>threshold?'寒冷值超过 40。':''));
+ }else if(turn===stormStart||before<=threshold&&chill>threshold){
+ const storm=turn===stormStart,low=chill>threshold;
+ const title=[storm?'第五天 · 寒潮来袭':'',low?'寒冷值超过 40':''].filter(Boolean).join('　');
+ const advice=indoors?'留在炉边，按空格取暖。':home?'回到木屋格，按 X 进屋，再按空格取暖。':'收集 4 木材、2 石料建屋，按 X 进屋取暖。';
+ announce(title,'当前寒冷值 '+chill+'。'+(storm?'无线电失联。室外每 3 回合增加 '+(rules.cold-(blanket?2:0)-insulation())+' 点。炉火每 3 回合消耗 1 点燃料。修好两处损坏，最后一回合必须在屋内并保持炉火。':'')+advice);
+ }
+}
+function canRefill(){return indoors||world[x][y].ice||Object.values(shifts).some(([dx,dy])=>world[x+dx]?.[y+dy]?.ice)}
+const timber=['底梁','左柱','右柱','顶梁'];
+let placed=0;
+$('cancelBuild').onclick=()=>$('build').close();
+function finishBuild(){
+ const resident=animalAt(x,y);
+ if(resident){
+ const spot=world.flatMap((row,i)=>row.map((t,j)=>({x:i,y:j,t}))).find(p=>!p.t.type&&!p.t.event&&!animalAt(p.x,p.y));
+ if(spot){resident.x=spot.x;resident.y=spot.y}
+ }
+ wood-=4;stone-=2;home=[x,y];world[x][y].type='hut';note='木屋建好了！再按 X 进屋取暖。';
+}
+function beginBuild(){
+ placed=0;$('blueprint').replaceChildren();$('buildText').textContent='石基就位。先点底梁的位置，再立两根柱，最后放顶梁。';
+ timber.forEach((name,i)=>{
+ const slot=document.createElement('button');slot.textContent=name;
+ slot.onclick=()=>{
+ if(!placed&&i!==0||i===3&&placed!==3){$('buildText').textContent='先放底梁，再放两根柱，最后封顶。';return}
+ if(slot.disabled)return;
+ slot.disabled=true;slot.className='placed';placed++;
+ $('buildText').textContent=name+'已就位 · '+placed+'/4';
+ if(placed===4){$('build').close();finishBuild();advance();refresh()}
+ };
+ $('blueprint').append(slot);
+ });
+ $('build').showModal();
+}
+function input(key){
+ if($('build').open||$('kit').open||deathStart!==null||$('challenge').open||$('notice').open||$('sheep').open)return;
+ if(firstPerson&&phase==='play'&&step&&performance.now()-step.start<walkDuration){
+ nextAction=key;return;
+ }
+ nextAction=null;
+ if(phase==='play'&&key==='refill'){
+ if(drinks>=3)note='水壶已满（3/3）。按 J 喝水。';
+ else if(canRefill()){drinks=3;note='水壶已装满（3/3）。按 J 喝水。'}
+ else note='到基地内、冰面或河岸相邻格按 B 装水。';
+ refresh();return;
+ }
+ if(phase==='play'&&key==='j'){
+ if(drinks&&water<100){drinks--;water=Math.min(100,water+40);note='喝水，水分恢复 40 点。'}
+ refresh();return;
+ }
+ if(phase==='play'&&key==='g'){
+ if(food&&hunger<100){food--;hunger=Math.min(100,hunger+35);health=Math.min(100,health+10);note='吃掉一份口粮，饱食度 +35，生命 +10。'}
+ refresh();return;
+ }
+ if(phase==='play'&&!indoors&&key==='p'){farm(x,y);return}
+ if(phase==='play'&&!indoors&&key==='h'){
+ const rabbit=animals.includes(aimedRabbit)&&distanceTo(aimedRabbit,{x,y})<=1?aimedRabbit:nearbyRabbit();
+ if(rabbit){animals.splice(animals.indexOf(rabbit),1);food+=2;note='猎到兔子，获得 2 份口粮。';advance()}
+ else note='走到兔子所在格或相邻格再按 H。';
+ refresh();return;
+ }
+ if(phase==='play'&&indoors){
+ if(key==='e'){indoors=false;note='你走出木屋，回到了雪地。'}
+ else if(key===' '){
+ if(chill<=0){note='体温正常。';refresh();return}
+ if(!fuel){note='炉火已熄灭，请先添柴。';refresh();return}
+ fuel--;chill=Math.max(0,chill-8);
+ note=chill===0?'体温正常。':'炉边取暖，不消耗回合。';
+ }
+
+ else if(key==='burn'&&coal){coal--;fuel+=2*rules.units;note='煤炭已投入壁炉。'}
+ else if(key==='feed'){
+ if(wood){wood--;fuel+=rules.units;note='添柴成功，现有 '+fuel+' 点燃料。';soundEffect('fire')}
+ else note='需要 1 木材。';
+ }
+ else if(key==='fix'&&damage()){
+ if(wood){wood--;note=damage()+'已修好。';repairs++}
+ else note='维修需要 1 木材。';
+ }
+ else if(key==='bed')useBed();
+ else if(key==='wait'){note='在屋内休整了一回合。';advance()}
+ refresh();return;
+ }
+ if(key==='v'){changeView();return}
+ if(phase!=='play'){if(key==='e'){reset();rules=modes[$('mode').value];phase='play';enableSound();note='点击地图，用准星瞄准松树并按住左键。Esc 释放鼠标，M 查看操作。'}refresh();return}
+ if(firstPerson&&(key==='q'||key==='r')){
+ lookOffset=0;heading=(heading+(key==='q'?3:1))%4;refresh();return;
+ }
+ const tile=world[x][y];
+ if(shifts[key]){
+
+ const direction=firstPerson?directions[(directions.indexOf(key)+heading)%4]:key;
+ const [dx,dy]=shifts[direction],nx=x+dx,ny=y+dy;
+ if(!world[nx]?.[ny]){note='已经到达雪原边界。';refresh();return}
+ const start=performance.now(),[screenX,screenY]=position(start);
+ const {cameraX,cameraY}=walkingCamera(start);
+ step={px:screenX,py:screenY,start,fromX:cameraX,fromY:cameraY};
+ facing=Math.sign(dx-dy);
+ soundEffect('step');x=px=nx;y=py=ny;note=world[x][y].ice?'冰面可以通行。':world[x][y].type==='hut'?'已到门口，按 X 进屋。':'';
+ countTravel(1);refresh();return;
+ }else if(key==='f'){
+ if(!respond()){refresh();return}
+ }else if(key==='e'){
+ if(tile.crop){farm(x,y);return}
+ if(tile.type==='coal'){coal+=oreYield();tile.type='';note='采得 '+oreYield()+' 煤炭。回基地可投入壁炉。';advance();refresh();return}
+ if(tile.event){explore(tile);advance();refresh();return}
+ if(tile.type==='sheep'){
+ $('sheepTitle').textContent='雪原羊 · '+(rules===modes.hard?'失手立即死亡':'失手扣 '+(rules===modes.easy?8:20)+' 点血量');
+ sheepStart=performance.now();$('pointer').style.left='2%';$('sheep').showModal();return;
+ }
+ if(tile.type==='hut'||tile.entry){altitude=verticalSpeed=0;indoors=true;note='已进入基地。按空格取暖，每次消耗 1 燃料，寒冷值降低 8 点。';refresh();return}
+ if(tile.type==='pine'||tile.type==='rock'){
+ harvest={x,y,type:tile.type,start:performance.now()};facing=-1;
+ }
+ if(tile.type==='pine'){const amount=rules.logs+Number(gear.includes('石斧'));wood+=amount;note='采得 '+amount+' 木材。';tile.type=''}
+ else if(tile.type==='rock'){const amount=oreYield()+Number(gear.includes('背包'));stone+=amount;note='采得 '+amount+' 石料。';tile.type=''}
+ else if(!home&&!tile.ice&&wood>=4&&stone>=2){
+ if(Object.values(blocks).some(([i,j])=>i===x&&j===y)){note='图纸需要一格空地。请移到旁边，或用右键继续搭建。';refresh();return}
+ if(document.pointerLockElement===mapCanvas)document.exitPointerLock();
+ beginBuild();return}
+ else{note=home?'回到木屋格按 X 进屋。':tile.ice?'请在雪地上建屋。':'建屋需要 4 木材和 2 石料。';refresh();return}
+ }else if(key===' '){note='你在露天休整。'}else return;
+ advance();refresh();
+}
+function poly(points,color){ctx.fillStyle=color;ctx.beginPath();points.forEach(([a,b],i)=>i?ctx.lineTo(a,b):ctx.moveTo(a,b));ctx.closePath();ctx.fill()}
+function block(cx,cy,w,d,h,top,left,right){
+ poly([[cx-w,cy],[cx,cy+d],[cx,cy+d-h],[cx-w,cy-h]],left);
+ poly([[cx,cy+d],[cx+w,cy],[cx+w,cy-h],[cx,cy+d-h]],right);
+ poly([[cx-w,cy-h],[cx,cy-d-h],[cx+w,cy-h],[cx,cy+d-h]],top);
+}
+function pine(a,b,k){
+ block(a,b,6,3,19,'#815f49','#705646','#463e33');
+ for(let n=0;n<3;n++){
+ let w=(23-n*5)*k,h=b-10-n*13*k;
+ poly([[a-w,h],[a,h+8],[a,h-27*k]],'#245b59');
+ poly([[a,h+8],[a+w,h],[a,h-27*k]],'#367570');
+ poly([[a-w*.64,h-9],[a,h-5],[a+w*.64,h-9],[a,h-27*k]],'#d4eae7');
+ }}
+function drawExplorer(now){
+ const [px,py,gait]=position(now);
+ const age=harvest&&(step?.start??0)<=harvest.start?(now-harvest.start)/1000:1;
+ const working=age>=0&&age<.75;
+ const breath=(now%2500)/2500;
+ ctx.save();ctx.translate(px,py);ctx.scale(facing*1.24,1.24);
+ ctx.fillStyle='#77959b';ctx.beginPath();ctx.ellipse(0,1,13,5,0,0,Math.PI*2);ctx.fill();
+ for(const side of [-1,1]){
+ const swing=side*gait;
+ block(side*4+swing*6,-Math.max(0,swing)*5,4,3,9,'#405866','#304752','#263943');
+ }
+ ctx.translate(working?2*Math.sin(age*9):0,-Math.abs(gait)*3-1.4*Math.sin(breath*2*Math.PI));
+ block(-7,-17,5,4,12,'#8c7860','#685a4e','#51483e');
+ block(-4-gait*5,-13,4,3,11,'#d98944','#a75833','#955032');
+ block(0,-8,9,5,17,'#e09a55','#be6838','#9f512e');
+ block(1,-23,8,4,4,'#9cd5ca','#64ada6','#387d80');
+ block(2,-27,7,4,10,'#ffcc9d','#dc9d72','#edb98b');
+ ctx.fillStyle='#273640';ctx.fillRect(6,-34,2,3);
+ block(1,-36,9,5,7,'#ffc372','#e28a3d','#c67133');
+ ctx.save();ctx.translate(4,-21);
+ const armAngle=working?(age<.25?-.35-age*4.6:age<.4?-1.5+(age-.25)*19:1.35-(age-.4)*4):gait*.78-.15;
+ ctx.rotate(-armAngle);
+ block(0,9,4,3,11,'#eba052','#c97b3e','#a65e35');
+ block(0,12,3,2,4,'#4f737b','#34565e','#28464f');
+ if(working){
+ ctx.fillStyle='#755039';ctx.fillRect(0,-1,3,15);
+ if(harvest.type==='pine')poly([[1,-2],[9,-4],[11,3],[3,4]],'#c2d2d3');
+ else poly([[-6,1],[-3,-4],[6,-4],[11,1],[4,-1],[0,-1]],'#afc3cb');
+ }
+ ctx.restore();
+ if(breath<.58){
+ const drift=breath/.58;
+ ctx.fillStyle='rgba(248,255,255,'+(.64*Math.sin(Math.PI*drift))+')';
+ ctx.beginPath();ctx.ellipse(10+15*drift,-29-6*drift,2+6*drift,1+3*drift,0,0,Math.PI*2);ctx.fill();
+ }ctx.restore();
+}
+function drawCoal(){
+ block(0,0,20,6,15,'#414152','#252736','#141521');
+ block(8,-9,11,5,12,'#586073','#343745','#191b24');
+}
+function animalPosition(a,now){
+ if(!a.run)return a;
+ const t=Math.max(0,Math.min(1,(now-a.run.start)/a.run.duration));
+ return {x:a.run.x+(a.x-a.run.x)*t,y:a.run.y+(a.y-a.run.y)*t};
+}
+function drawAnimal(a,now){
+ const rabbit=a.kind==='rabbit',fox=a.kind==='fox';
+ const fur=rabbit?'#fffaf4':fox?'#df702f':'#5f6878';
+ const shade=rabbit?'#adbccb':fox?'#a74421':'#343844';
+ ctx.save();
+ if(rabbit)ctx.scale(.63,.63);
+ const running=a.run&&now<a.run.start+a.run.duration;
+ const stride=running?Math.sin((now-a.run.start)/a.run.duration*Math.PI*4):0;
+ ctx.translate(0,running?-Math.abs(stride)*(rabbit?12:4):-Math.abs(Math.sin(now/460+a.x))*2);
+ for(const side of [-1,1])block(side*8+stride*side*4,-Math.max(0,stride*side)*5,3,2,9,fur,shade,shade);
+ block(0,-7,16,6,12,fur,shade,fur);
+ block(0,-14,13,5,14,fur,fur,shade);
+ for(const side of [-1,1]){
+ const x=side*8;
+ poly([[x-4,-27],[x+side*3,rabbit?-47:-37],[x+4,-27]],fur);
+ ctx.fillStyle=rabbit?'#39272b':'#ffda76';ctx.fillRect(side*6-1,-22,3,3);
+ }
+ block(0,-13,5,2,5,'#fff2dc','#d2c7b2','#e2d7ce');
+ ctx.fillStyle='#212132';ctx.fillRect(-2,-18,4,3);ctx.restore();
+}
+function drawSheep(now){
+ for(const side of [-1,1])block(side*12,0,4,2,14,'#625552','#574945','#352f36');
+ block(0,-10,23,8,22,'#fffaf0','#e6ddd0','#c8c1bd');
+ ctx.save();ctx.translate(0,Math.sin(now/460)*2);
+ block(0,-14,12,5,16,'#736260','#574b50','#382f3a');
+ for(const side of [-1,1]){
+ block(side*14,-24,5,2,5,'#ffc1be','#c88482','#a56668');
+ ctx.fillStyle='white';ctx.fillRect(side*6-1,-23,2,3);
+ }
+ block(0,-28,14,5,7,'#fffdf6','#eae4d9','#d4ccbe');ctx.restore();
+}
+function drawValley(now){
+ aimed=aimedRabbit=null;
+ ctx.setTransform(1,0,0,1,0,viewMargin);
+ const night=isNight()&&phase==='play';
+ const progress=pace%1,stride=Math.sin(pace*2*Math.PI)*motion;
+ const bob=Number($('bob').value),sway=bob*.025*stride,angle=(heading+lookOffset)*Math.PI/2;
+ const cameraX=px+sway*Math.sin(angle),cameraY=py-sway*Math.cos(angle);
+ const horizon=228+pitch+motion*bob*6*Math.cos(pace*4*Math.PI);
+ ctx.save();ctx.translate(0,horizon-228);
+ const sky=ctx.createLinearGradient(0,0,0,270);
+ sky.addColorStop(0,night?'#102440':daylight()==='黄昏'?'#865882':daylight()==='黎明'?'#7693bc':'#428caa');
+ sky.addColorStop(1,night?'#7498ad':daylight()==='黄昏'?'#ffae74':'#ffead1');
+ ctx.fillStyle=sky;ctx.fillRect(0,-2100-Math.abs(viewMargin),1000,4600+2*Math.abs(viewMargin));
+ ctx.fillStyle=night?'#ebffff':'#fff0bc';
+ ctx.beginPath();ctx.arc(500+360*Math.sin((heading+lookOffset)*Math.PI/2-.9),84,32,0,Math.PI*2);ctx.fill();
+ for(let i=-1;i<9;i++){
+ const a=i*155,b=65+Math.sin(i*2)*37;
+ poly([[a-187,280],[a,b],[a+202,280]],'#799ead');
+ poly([[a,b],[a+202,280],[a+30,280]],'#527c92');
+ poly([[a-58,b+67],[a,b],[a+63,b+68],[a+14,b+42],[a-4,b+61],[a-21,b+44]],'#edf5ef');
+ }
+ ctx.restore();ctx.fillStyle='#b5d0d8';ctx.fillRect(0,horizon,1000,Math.max(0,600+viewMargin-horizon));
+ for(let i=0;i<52;i++)pine(i*21,horizon+6,.35+.28*Math.sin(i*8)**2);
+ const yaw=(heading+lookOffset)*Math.PI/2;
+ const fx=-Math.cos(yaw),fy=-Math.sin(yaw),rx=-fy,ry=fx;
+ const eyeOffset=.46,eyeHeight=144+430*altitude;
+ const d=eyeHeight/(300-horizon)-eyeOffset;
+ ground=300>horizon&&d>=-eyeOffset&&d<2.7?{i:Math.round(cameraX+fx*d),j:Math.round(cameraY+fy*d)}:null;
+ // Project parallel rows of snow tiles, painting scenery from far to near.
+ const tiles=[];
+ for(let i=0;i<size;i++)for(let j=0;j<size;j++){
+ const u=i-cameraX,v=j-cameraY;
+ const depth=u*fx+v*fy+eyeOffset,side=u*rx+v*ry;
+ if(depth>-.61&&Math.abs(side)<depth*1.2+1.2)tiles.push({i,j,depth,side});
+ }
+ tiles.sort((a,b)=>b.depth-a.depth);
+ for(const {i,j,depth,side} of tiles){
+ const tile=world[i][j];
+ function tilePoint(di,dj){return [side+di*rx+dj*ry,0,depth+di*fx+dj*fy]}
+ const footprint=projectPolygon([tilePoint(-.5,-.5),tilePoint(.5,-.5),tilePoint(.5,.5),tilePoint(-.5,.5)],horizon);
+ if(footprint.length>=3)poly(footprint,tile.ice?'#74bbd1':(i+j)%2?'#d5e5eb':'#e6f0f1');
+ if(tile.ice){
+ const glint=projectPolygon([tilePoint(-.28,.08),tilePoint(.14,.08),tilePoint(.2,.12),tilePoint(-.23,.12)],horizon);
+ if(glint.length>=3)poly(glint,'#cceff8');
+ }
+ }
+ aimed=ground&&world[ground.i]?.[ground.j]&&Math.hypot(ground.i-x,ground.j-y)<=2.4?{...ground}:null;
+ for(const creature of animals){
+ const pos=animalPosition(creature,now),u=pos.x-cameraX,v=pos.y-cameraY;
+ tiles.push({creature,depth:u*fx+v*fy+eyeOffset,side:u*rx+v*ry});
+ }
+ const scene=tiles.concat(blockFaces(cameraX,cameraY,fx,fy,rx,ry,horizon)).sort((a,b)=>b.depth-a.depth);
+ for(const item of scene){
+ if(item.points){paintFace(item);continue}
+ const {i,j,depth,side}=item;
+ if(depth<=.25)continue;
+ const scale=focal/depth;
+ const base=horizon+eyeHeight/depth;
+ if(item.creature){
+ if(item.creature.kind==='rabbit'&&distanceTo(item.creature,{x,y})<=1&&Math.abs(side)<.12&&300<=base&&300>=base-.3*scale)aimedRabbit=item.creature;
+ ctx.save();ctx.translate(500+side*scale,base);ctx.scale(scale/100,scale/100);
+ drawAnimal(item.creature,now);ctx.restore();continue;
+ }
+ const tile=world[i][j];
+ const a=500+side*scale;
+ const tall=({pine:108,rock:28,coal:30,hut:82,sheep:40})[tile.type]||(tile.beams?42:tile.event?30:0);
+ const width=tile.type==='pine'&&300>base-scale*.38?10:26;
+ const onObject=tall&&Math.abs(500-a)<width*scale/100&&300>=base-tall*scale/100&&300<=base;
+ if(onObject){aimedRabbit=null;face=null;ground=null;aimed=Math.hypot(i-x,j-y)<=2.4?{i,j}:null}
+ ctx.save();ctx.translate(a,base);ctx.scale(scale/100,scale/100);
+ ctx.globalAlpha=Math.max(.34,1-depth*.056)*Math.min(1,(depth-.25)/.2);
+ if(mission&&phase==='play'&&i===mission.tx&&j===mission.ty){
+ ctx.fillStyle='#563e2a';ctx.fillRect(26,-93,1.5,93);
+ poly([[27,-93],[65,-82],[27,-70]],'#ffbf32');
+ }
+ if(tile.crop)drawCrop(tile.crop);
+ if(tile.event){ctx.fillStyle='#913d9d';ctx.font='bold 30px sans-serif';ctx.fillText('?',0,-8)}
+ if(tile.type){
+ ctx.fillStyle='#55798855';ctx.beginPath();ctx.ellipse(0,0,30,6,0,0,Math.PI*2);ctx.fill();
+ }
+ if(tile.beams){
+ block(0,0,34,7,8,'#bc8756','#845a3c','#70492e');
+ if(tile.beams>=2)block(-25,-6,6,3,39,'#cfa16a','#956138','#795332');
+ if(tile.beams>=3)block(25,-6,6,3,39,'#cfa16a','#956138','#795332');
+ }
+ if(tile.entry){ctx.fillStyle='#ffe5af';ctx.font='bold 12px sans-serif';ctx.textAlign='center';ctx.fillText('基地入口',0,-18)}
+ if(tile.type==='pine'){
+ block(0,0,7,2,47,'#82583e','#795038','#50382e');
+ ctx.fillStyle='#95684b';
+ for(let n=0;n<5;n++)ctx.fillRect(-6+n%3,-6-n*8,1,4);
+ ctx.translate(0,-36);
+ ctx.rotate(.012*Math.sin(now/800+tile.speck*5));
+ pine(0,0,1.2+tile.speck*.32);
+ }else if(tile.type==='sheep'&&!(phase==='defeated'&&i===x&&j===y)){
+ drawSheep(now);
+ }else if(tile.type==='coal'){drawCoal()}else if(tile.type==='rock'){
+ block(-5,0,21,7,19,'#bbcad1','#718990','#536977');
+ block(14,1,11,4,9,'#e4eff1','#899ca5','#60798b');
+ }else if(tile.type==='hut'){
+ ctx.fillStyle='#915639';ctx.fillRect(-38,-46,76,46);
+ for(let n=0;n<6;n++){ctx.fillStyle='#774831';ctx.fillRect(-38,-42+n*7,76,1)}
+ poly([[-46,-43],[0,-80],[46,-43]],'#683e30');
+ poly([[-48,-45],[0,-84],[48,-45],[40,-44],[0,-74],[-40,-44]],'#f5fcff');
+ ctx.fillStyle='#402e2a';ctx.fillRect(-10,-32,20,32);
+ ctx.fillStyle='#ffce73';ctx.fillRect(15,-34,15,16);ctx.fillRect(-30,-34,15,16);
+ }
+ ctx.restore();
+ }
+ if(face){poly(face.points,'#ffd79527');ctx.strokeStyle='#fff1c8';ctx.stroke()}
+ if(night){ctx.fillStyle=gear.includes('提灯')?'#13275425':'#13275477';ctx.fillRect(0,-viewMargin,1000,mapCanvas.height)}
+ ctx.save();ctx.translate(0,viewMargin);
+ for(const sign of gear.includes('提灯')?[-1,1]:[1]){
+ const age=harvest?(now-harvest.start)/750:1;
+ const reach=mine&&sign===1?.5+.5*Math.sin(now/85):age>=0&&age<1?Math.sin(age*Math.PI):0;
+ const swing=sign*stride;
+ const a=500+sign*(325-130*reach-26*swing),b=594+verticalSpeed*2-30*swing-94*reach+3*Math.sin(now/470);
+ ctx.save();ctx.translate(a,b);ctx.rotate(stride*.12);ctx.scale(1+.09*swing,1+.09*swing);ctx.translate(-a,-b);
+ block(a,b+55,67,28,94,'#e99d58','#b96030','#8e4222');
+ if(sign===-1){
+ ctx.fillStyle='#ffc95d';ctx.fillRect(a-20,b-139,48,62);
+ ctx.strokeStyle='#523c2e';ctx.lineWidth=7;ctx.strokeRect(a-20,b-139,48,62);
+ ctx.fillStyle='#fff2b3';ctx.fillRect(a-10,b-125,12,34);
+ }
+ block(a-sign*14,b-30,51,22,46,'#527580','#2c505e','#1f3946');
+ ctx.restore();
+ const kick=(progress-(sign===1?.28:.72))/.28;
+ if(motion>.1&&kick>0&&kick<1&&!world[x][y].ice){
+ ctx.fillStyle='rgba(255,255,255,'+(1-kick)+')';
+ for(let n=0;n<12;n++){
+ const spread=sign*(138+kick*(28+n*8));
+ ctx.fillRect(500+spread,594-Math.sin(kick*Math.PI)*(24+n%5*10),5,5);
+ }
+ }
+ }
+ ctx.restore();ctx.save();ctx.translate(0,-viewMargin);
+ ctx.fillStyle='#102b39da';ctx.fillRect(802,16,181,202);
+ for(let i=0;i<size;i++)for(let j=0;j<size;j++){
+ const tile=world[i][j];
+ const [mx,my]=shifts[directions[(heading+1)%4]],[nx,ny]=shifts[directions[heading]];
+ const left=892+((i-5)*mx+(j-5)*my)*14,top=106-((i-5)*nx+(j-5)*ny)*14;
+ ctx.fillStyle=tile.crop?'#8cc34f':tile.ice?'#68bfd4':({pine:'#327967',rock:'#8094a2',coal:'#1a1527',hut:'#c1763f',sheep:'#ff94b6'})[tile.type]||'#deedef';
+ ctx.fillRect(left-6,top-6,12,12);
+ const creature=animalAt(i,j);
+ if(creature){ctx.fillStyle=species[creature.kind];ctx.fillRect(left-5,top-5,10,10)}
+ if(tile.event){ctx.fillStyle='#a743cf';ctx.fillRect(left-5,top-5,10,10)}
+ if(mission&&mission.tx===i&&mission.ty===j){ctx.fillStyle='#ffbd22';ctx.fillRect(left-6,top-6,12,12)}
+ if(i===x&&j===y)poly([[left,top-8],[left-7,top+6],[left+7,top+6]],'#ef5521');
+ }
+ ctx.fillStyle='#fff';ctx.font='16px Microsoft YaHei';ctx.textAlign='center';
+ ctx.fillText('前方朝'+['北','东','南','西'][heading]+'  ·  鼠标环顾',892,206);ctx.restore();
+ const tile=world[x][y];
+ const target=aimed&&world[aimed.i][aimed.j];
+ const hint=aimedRabbit?'左键 · 猎兔':target?.crop?'右键 · '+cropLabel(target.crop):plantMode?'种子 ×'+seeds+' · 右键播种 · 1 切回木板':face?'右键贴面放置 · 按住左键拆除':target?.entry?'右键 · 进入基地':target?({pine:'左键 · 伐木',rock:'左键 · 采石',coal:'左键 · 采煤',hut:'右键 · 进屋',sheep:'走近后按 X'})[target.type]||(target.event?'右键 · 调查':target.ice?'B · 装水':'右键 · 放木块'):'';
+ ctx.fillStyle='#18313ccc';ctx.fillRect(491,298,18,4);ctx.fillRect(498,291,4,18);
+ ctx.fillStyle='white';ctx.fillRect(492,299,16,2);ctx.fillRect(499,292,2,16);
+ if(mined){ctx.fillStyle='#152937';ctx.fillRect(464,312,72,5);ctx.fillStyle='#ffc47c';ctx.fillRect(464,312,72*mined,5)}
+ ctx.font='bold 18px Microsoft YaHei';ctx.textAlign='center';
+ if(hint){const width=ctx.measureText(hint).width+24;ctx.fillStyle='#102b39cc';ctx.fillRect(500-width/2,326,width,32);ctx.fillStyle='white';ctx.fillText(hint,500,349)}
+
+}
+function drawCabin(now){
+ ctx.setTransform(1,0,0,1,0,0);
+ function rect(x,y,w,h,color){ctx.fillStyle=color;ctx.fillRect(x,y,w,h)}
+ rect(0,0,1000,600,'#38242a');
+ for(let i=0;i<10;i++)rect(0,i*43,1000,40,i%2?'#774330':'#804b35');
+ for(let i=0;i<7;i++)rect(0,430+i*26,1000,23,'#533531');
+ for(const x of [82,728]){
+ rect(x-12,108,214,208,'#39262a');rect(x,120,190,184,isNight()?'#264365':'#7bb6ce');
+ rect(x,255,190,49,'#e3f3f6');
+ pine(x+51,260,1.4);pine(x+143,278,1.8);
+ if(weather()!=='晴天')for(let i=0;i<34;i++)rect(x+(i*41)%186,120+(i*79+now*.05)%180,3,3,'#fff');
+ rect(x+90,120,10,184,'#432b29');rect(x,201,190,10,'#432b29');
+ rect(x-18,312,226,12,'#b87950');
+ }
+ rect(425,0,150,195,'#312a29');
+ rect(335,183,330,262,'#292126');rect(351,210,298,203,'#161921');
+ rect(316,174,368,26,'#51433a');rect(305,441,390,19,'#382827');
+ if(fuel>0){
+ const glow=ctx.createRadialGradient(500,355,10,500,355,270);
+ glow.addColorStop(0,'#ff9915b0');glow.addColorStop(1,'#ff850000');
+ rect(225,80,550,550,glow);
+ for(let i=0;i<7;i++){
+ const x=390+i*36,h=70+32*Math.sin(now/160+i)+42*Math.sin(i*.51);
+ poly([[x-30,392],[x+9*Math.sin(now/220+i),392-h],[x+34,392]],'#ff7226');
+ poly([[x-20,392],[x,392-h*.6],[x+22,392]],'#ffd474');
+ }
+ }
+ if(gear.includes('工作台')){
+ rect(720,395,190,24,'#bc8758');rect(727,419,15,82,'#754c31');rect(888,419,15,82,'#754c31');
+ for(let k=0;k<5;k++)rect(732+35*k,398,2,15,'#825634');
+ rect(766,382,50,12,'#516771');rect(784,371,16,13,'#81959b');
+ }
+ rect(376,386,248,18,fuel?'#8f4321':'#473535');
+ if(damage()==='窗户')poly([[90,122],[166,187],[138,190],[230,282],[121,182],[151,184]],'#122537');
+ if(turn>=stormStart+30&&repairs<2)for(let n=0;n<28;n++)rect(580+n*5,(n*43+now*.12)%420,4,4,'white');
+ if(hasBed){
+ rect(28,356,28,172,'#382122');rect(249,407,23,121,'#382122');
+ rect(38,451,222,42,'#a86438');rect(50,410,200,44,'#efe3cc');
+ rect(100,394,151,62,'#963e37');rect(112,394,12,62,'#e4ae68');
+ rect(46,383,57,39,'#fff8e9');
+ }
+ ctx.fillStyle='#ffdfab';ctx.textAlign='center';ctx.font='bold 24px Microsoft YaHei';
+ ctx.fillText('基地内　·　空格取暖　 /　 E 出门',500,536);
+}
+function draw(now=performance.now()){
+ fitViewport();
+ if(indoors){drawCabin(now);return}
+ const seconds=now/1000;
+ if(firstPerson)drawValley(now);
+ else{
+ ctx.setTransform(1,0,0,1,0,-24);ctx.clearRect(0,24,1000,600);
+ for(let i=0;i<size;i++)for(let j=0;j<size;j++){
+ const t=world[i][j],a=500+(i-j)*42,b=130+(i+j)*21,c=b-t.height;
+ block(a,b+15,42,21,t.height+15,t.ice?'#82cbd7':t.speck>.52?'#d8e9e7':'#cddfdf','#86a4ab','#698b96');
+ if(t.ice||t.speck>.7)poly([[a-17,c+2],[a-4,c-4],[a+4,c-3],[a-9,c+2]],t.ice?'#b7e5e9':'#eef6f2');
+ if(t.ice){
+ ctx.globalAlpha=.25+.22*Math.sin(seconds*1.7+i);
+ ctx.fillStyle='#ffffff';ctx.fillRect(a-9+8*Math.sin(seconds+i),c,13,2);ctx.globalAlpha=1;
+ }
+ const age=harvest&&harvest.x===i&&harvest.y===j?(now-harvest.start)/1000:1;
+ if(t.type==='pine'||(age<.42&&harvest.type==='pine')){
+ ctx.save();ctx.translate(a-8,c-3);
+ ctx.rotate(age<.24?.12*Math.sin(age*52):.025*Math.sin(seconds*1.6+t.speck*5));
+ pine(0,0,.82+t.speck*.3);ctx.restore();
+ }
+ if(age>=.34&&age<.99){
+ const elapsed=age-.34;
+ ctx.globalAlpha=1-elapsed/.65;
+ for(let n=0;n<12;n++){
+ const angle=n*2.4;
+ ctx.fillStyle=n%3===0?'#ffffff':harvest.type==='pine'?'#a77a49':'#677988';
+ ctx.fillRect(a-7+Math.cos(angle)*elapsed*60,c-12+Math.sin(angle)*elapsed*34-60*elapsed+125*elapsed*elapsed,5,4);
+ }
+ ctx.globalAlpha=1;
+ }
+ if(t.type==='rock'||(age<.4&&harvest.type==='rock')){block(a-7,c,16,8,13,'#99abb3','#667d88','#496674');block(a+9,c+3,9,5,8,'#b3c3c8','#7d9298','#597580')}
+ if(t.type==='coal'){ctx.save();ctx.translate(a,c);drawCoal();ctx.restore()}
+ if(t.type==='hut'){block(a,c,27,13,24,'#996c50','#916345','#644b3d');block(a,c-23,31,15,6,'#e6eeeb','#b1c9cc','#889fa8');ctx.fillStyle='#ffd487';ctx.fillRect(a-14,c-14,7,8)}
+ if(t.type==='hut'){
+ block(a+9,c-29,4,2,8,'#65777a','#485e61','#354f55');
+ for(let n=0;n<5;n++){
+ const drift=(seconds*.38+n/5)%1;
+ ctx.fillStyle='rgba(237,243,239,'+(.43*(1-drift))+')';
+ ctx.beginPath();ctx.arc(a+9+drift*15,c-39-drift*35,2+5*drift,0,Math.PI*2);ctx.fill();
+ }}
+ if(t.type==='sheep'&&!(phase==='defeated'&&i===x&&j===y)){ctx.save();ctx.translate(a-9,c);ctx.scale(.83,.83);drawSheep(now);ctx.restore()}
+
+ const creature=animalAt(i,j);
+ if(t.crop){ctx.save();ctx.translate(a,c);drawCrop(t.crop);ctx.restore()}
+ if(creature){
+ const pos=animalPosition(creature,now),di=pos.x-i,dj=pos.y-j;
+ const previous=creature.run;
+ const oldHeight=previous?world[Math.round(previous.x)][Math.round(previous.y)].height:t.height;
+ const progress=previous?Math.min(1,Math.max(0,(now-previous.start)/previous.duration)):1;
+ ctx.save();ctx.translate(a+(di-dj)*42,c+(di+dj)*21+(t.height-oldHeight)*(1-progress));
+ drawAnimal(creature,now);ctx.restore();
+ }
+ if(t.event){ctx.fillStyle='#a743cf';ctx.font='bold 25px sans-serif';ctx.fillText('?',a-12,c)}
+ for(let z=0;z<=4;z++)if(blocks[key3(i,j,z)])
+ block(a,c-z*27,42,21,27,'#d7a675','#af7545','#885532');
+ if(x===i&&y===j)drawExplorer(now);
+ }
+ if(isNight()&&phase==='play'){ctx.fillStyle=gear.includes('提灯')?'#20316110':'#20316133';ctx.fillRect(0,0,1000,704)}
+ if(mission&&phase==='play'){
+ const {tx,ty}=mission,a=500+(tx-ty)*42,b=130+(tx+ty)*21-world[tx][ty].height;
+ ctx.save();ctx.strokeStyle='#ffd05d';ctx.lineWidth=3;
+ ctx.beginPath();ctx.moveTo(a-38,b);ctx.lineTo(a,b-19);ctx.lineTo(a+38,b);ctx.lineTo(a,b+19);ctx.closePath();ctx.stroke();
+ ctx.fillStyle='#594b36';ctx.fillRect(a-17,b-54,3,54);
+ poly([[a-14,b-54],[a+10,b-50+Math.sin(seconds*4)*2],[a-14,b-39]],'#ffc552');ctx.restore();
+ }
+ }
+ const storm=turn>=stormStart&&phase==='play';
+ if(storm){
+ const fog=ctx.createLinearGradient(0,0,0,600);
+ fog.addColorStop(0,'#cbe3ed66');fog.addColorStop(.4,'#dff4ffd9');fog.addColorStop(1,'#c4dce522');
+ ctx.fillStyle=fog;ctx.fillRect(0,-viewMargin,1000,mapCanvas.height);
+ }
+ if(phase!=='won'&&weather()!=='晴天')for(let n=0;n<(storm?190:58);n++){
+ const speed=1+n%4*.24;
+ const a=(n*183+seconds*(storm?153:13)*speed+7*Math.sin(seconds+n)+1010)%1010;
+ const b=(n*157+seconds*(storm?84:31)*speed)%(mapCanvas.height+110)-viewMargin;
+ ctx.fillStyle=n%3?'#dceeed99':'#ffffffcc';
+ if(storm)poly([[a,b],[a+10,b+5],[a+7,b+5],[a-1,b+1]],ctx.fillStyle);
+ else ctx.fillRect(a,b,1+n%3,1+n%3);
+ }
+}
+function refresh(){
+ updateWind();
+ const active=mission&&phase==='play';
+ for(const [id,value] of [['hp',health],['sat',hunger],['hyd',water]]){
+ $(id).textContent=value;$(id+'Bar').value=value;
+ }
+ $('health').style.color=Math.min(health,hunger,water)<=25?'#ffac83':'#cbf3df';
+ $('eat').textContent='G 进食 ×'+food;
+ $('eat').disabled=!food||hunger===100;
+ $('drink').textContent='J 喝水 ×'+drinks;
+ $('drink').disabled=!drinks||water===100;
+ $('refill').textContent='B 装水（'+drinks+'/3）';
+ $('hunt').disabled=indoors;
+ $('farm').disabled=indoors;
+ $('farm').textContent='P '+(world[x][y].crop?cropLabel(world[x][y].crop):'种菜 · 种子 ×'+seeds);
+ $('burn').hidden=!coal;
+ $('burn').textContent='燃煤 · 1 煤炭换 '+2*rules.units+' 燃料';
+ const danger=!indoors&&animals.some(a=>a.kind==='wolf'&&distanceTo(a,{x,y})<=2);
+ $('tracks').textContent=[tracks,danger?'附近有狼！':'',water<=25?'尽快喝水':'',hunger<=25?'尽快进食':''].filter(Boolean).join(' · ');
+ const storm=turn>=stormStart&&turn<dawn;
+ const dayIndex=Math.floor(turn/turnsPerDay);
+ $('conditions').textContent=rules.name+' · '+weather()+' ｜ 明日 '+(storm?'救援':weather(dayIndex+1))+' · 燃料 '+fuel;
+ $('maintenance').hidden=!indoors||phase!=='play';
+ $('feed').textContent='添柴 · 1 木材换 '+rules.units+' 燃料';
+ $('fix').hidden=!damage();
+ $('fix').textContent='修复'+damage()+' · 1 木材';
+ $('objective').textContent=storm?'维修 '+repairs+'/2 · '+(damage()?'待修复'+damage()+'。':'')+'炉火每 3 回合消耗 1 点。最后一回合要在屋内，且有炉火。':home?'取暖消耗 1 燃料。风暴还需预留 '+supplies()+' 木材。':'采木搭基地：围墙留一处入口，给室内铺顶。1 木材 = 4 木块。';
+ const chilled=!indoors&&Boolean(active)&&chill>threshold;
+ document.body.classList.toggle('chilled',chilled);
+ if(chilled){
+ const severity=(chill-threshold)/(100-threshold);
+ const style=document.body.style;
+ style.setProperty('--shake',(Number($('bob').value)?(1.4+3*severity):0)+'px');
+ style.setProperty('--blur',(Number($('bob').value)?(.65+1.55*severity):0)+'px');
+ style.setProperty('--frost',.55+.45*severity);
+ }
+ $('radio').textContent=active?'任务 '+(resolved+1)+' / 3 · '+mission.name+'（余 '+(mission.deadline-turn)+' 回合） '+(mission.stage&&mission.id==='escort'?'护送队员回到黄旗处，按 F 交接。':mission.stage?'采样中，再按一次 F。':mission.brief+' 到旗处按 F。'):((report?report+'　':'')+'无线电任务 '+resolved+' / 3');
+ if(storm&&turn===dawn-1)$('objective').textContent='最后一回合！'+(indoors?'请确认炉火和维修状态，再休整。':'必须回到木屋格按 X 进屋等待救援。');
+ if(storm)$('radio').textContent='无线电失联 · 已完成 '+resolved+'/3';
+ $('respond').hidden=!active||indoors;
+ $('warm').hidden=!indoors||phase!=='play';
+ $('bed').hidden=$('warm').hidden;
+ $('bed').textContent=hasBed?'睡 6 回合 · 有火回血 +6':'制床 · 1 羊毛 + 4 木材';
+ if(hasBed&&mission&&mission.deadline-turn<=6)$('bed').textContent='睡 6 回合（任务将超时）';
+ $('viewMode').disabled=indoors;
+ document.querySelectorAll('[data-key]').forEach(button=>button.disabled=indoors);
+ $('respond').disabled=!active||x!==mission.tx||y!==mission.ty;
+ if(active)$('respond').textContent=(mission.stage&&mission.id==='escort'?'交接队员':mission.action)+' · F';
+ const tile=world[x][y];$('day').textContent='DAY '+String(1+Math.floor(turn/turnsPerDay)).padStart(2,'0')+' · '+daylight()+' '+(tickOfDay()+1)+'/9 刻 · '+(turn%turnsPerTick+1)+'/5 回合';
+ $('title').textContent=({ready:'雪原营地',won:'黎明到来',lost:'失温',failed:'任务失败'})[phase]||(turn>=stormStart?'寒潮来袭':daylight());
+ $('heat').textContent=chill+' / 100';$('bar').value=chill;$('bag').textContent='木材 '+wood+'　石料 '+stone;
+ $('act').textContent=phase==='ready'?'进入雪原':phase!=='play'?'重新出发':indoors?'X　离开基地':(tile.type==='hut'||tile.entry)?'X　进入基地':tile.type==='pine'?'X　采集木材':tile.type==='rock'?'X　采集石料':home?'营地已建成':'X　搭建木屋';
+ $('bag').textContent+='　羊毛 '+wool+'　煤炭 '+coal;
+ if(phase==='play'&&tile.type==='sheep')$('act').textContent='X　挑战雪原羊';
+ if(tile.type==='coal'&&phase==='play')$('act').textContent='X　采煤';
+ if(tile.event&&phase==='play')$('act').textContent='X　调查'+tile.event;
+ if(phase==='injured')$('title').textContent='血量耗尽';
+ if(phase==='defeated')$('title').textContent='被羊反杀';
+ $('live').textContent=[$('day').textContent,'血量 '+health+'　寒冷 '+chill+'　饱食 '+hunger+'　水分 '+water,mission?mission.name+' · 余 '+(mission.deadline-turn)+' 回合 · '+(indoors?'出屋前往黄旗':x===mission.tx&&y===mission.ty?'按 F 处理':'黄旗距你 '+(Math.abs(x-mission.tx)+Math.abs(y-mission.ty))+' 格'):'',tracks,note].filter(Boolean).join('\n');
+ $('msg').textContent=note;$('rest').disabled=phase!=='play';draw();
+}
+document.querySelectorAll('[data-key]').forEach(b=>b.onclick=()=>input(b.dataset.key));
+$('restTick').onclick=()=>{
+ for(let i=0;i<turnsPerTick&&freeToPlay();i++){
+ if(mission&&mission.deadline-turn<=1){note='任务即将超时，已停止休整。';break}
+ const active=mission;
+ advance();
+ if(active!==mission||water<=6||hunger<=4||damage())break;
+ }
+ refresh();
+};
+$('act').onclick=()=>input('e');$('rest').onclick=()=>input(indoors?'wait':' ');
+const panel=$('challenge'),board=$('puzzle'),pen=board.getContext('2d');
+let mirrors,locks,started,finished;
+let axle,completedAt,flashAt,miss;
+function turnAxle(index){
+ if(finished)return;
+ for(const piece of axle.slice(index,index+2)){
+ piece.from=piece.angle;piece.turns++;piece.time=performance.now();
+ }
+ const aligned=axle.filter(piece=>piece.turns%4===0).length;
+ $('feedback').textContent='已对齐 '+aligned+' / 3 段';
+ if(aligned===3)finishChallenge('木轴接好了！交付 2 木材，领取保暖毯。');
+}
+function drawSled(now){
+ pen.clearRect(0,0,500,500);
+ pen.save();
+ const glide=finished?Math.max(0,Math.min(1,(now-completedAt-300)/850)):0;
+ for(let i=0;i<32;i++){
+ const y=(i*73+glide*375+now*.018)%500;
+ line(i*113%500,y,i*113%500,y+8+glide*14,'#85aaba65',3);
+ }
+ pen.translate(0,-55*glide);
+ for(const x of [55,445]){
+ line(x,116,x,385,'#0c2432',30);
+ line(x,116,x,385,'#accccf',19);
+ line(x-4,120,x-4,378,'#e9f8f5',5);
+ line(x,116,x+(x<250?28:-28),88,'#accccf',19);
+ }
+ for(const y of [140,360]){
+ line(45,y,455,y,'#663d2d',26);line(45,y-4,455,y-4,'#c98550',12);
+ }
+ pen.setLineDash([7,6]);line(55,250,445,250,'#ffe797',3);pen.setLineDash([]);
+ axle.forEach((piece,i)=>{
+ const t=Math.max(0,Math.min(1,(now-piece.time)/260));
+ piece.angle=piece.from+(piece.turns-piece.from)*(1-(1-t)**3);
+ const aligned=piece.turns%4===0;
+ pen.save();pen.translate(120+i*130,250);
+ pen.rotate(piece.angle*Math.PI/4);
+ line(-65,0,65,0,'#543629',30);line(-65,0,65,0,aligned?'#68c7aa':'#d08b51',23);
+ line(-62,-6,62,-6,aligned?'#b5f6dd':'#ffcc86',4);
+ pen.restore();
+ label(i+1,120+i*130,172,19);
+ });
+ pen.restore();
+ label(finished?'雪橇恢复通行':'让三段木轴沿虚线接合',250,455,21,'#ffda90');
+}
+function tool(label,action){
+ const button=document.createElement('button');
+ button.textContent=label;button.onclick=action;$('tools').append(button);
+}
+let challengeTask;
+$('practice').onclick=()=>{
+ $('kit').close();
+ startPractice(0);
+};
+let cancelOptics=null;
+function startPractice(tier){
+ openChallenge({id:'cache',name:'光路练习 · '+(tier+1)+' / 3',tier});
+}
+function prepareOptics(task){
+ const tier=task.tier??(rules===modes.hard?2:rules===modes.normal?1:0);
+ let worker,timer;
+ function cancel(){
+ clearTimeout(timer);
+ worker?.terminate();
+ if(cancelOptics===cancel)cancelOptics=null;
+ }
+ function complete(puzzle){
+ if(cancelOptics!==cancel)return;
+ cancel();
+ if(!panel.open||task!==challengeTask)return;
+ task.optics=puzzle;
+ openChallenge(task);
+ }
+ cancelOptics=cancel;
+ const fallback=()=>complete(backupOptics[tier]);
+ try{
+ const code=['let randomState;',random.toString(),traceBeam.toString(),generateOptics.toString(),
+ 'onmessage=({data})=>{randomState=data.state;postMessage(generateOptics(data.tier))}'].join('\n');
+ const url=URL.createObjectURL(new Blob([code],{type:'text/javascript'}));
+ try{worker=new Worker(url)}finally{URL.revokeObjectURL(url)}
+ worker.onmessage=event=>complete(event.data||backupOptics[tier]);
+ worker.onerror=event=>{event.preventDefault();fallback()};
+ timer=setTimeout(fallback,1800);
+ worker.postMessage({tier,state:randomState});
+ }catch{fallback()}
+}
+panel.onclose=()=>{if(!panel.open)cancelOptics?.()};
+function openChallenge(task=mission){
+ cancelOptics?.();
+ challengeTask=task;
+ if(!panel.open)panel.showModal();
+ finished=false;locks=0;started=performance.now();
+ flashAt=-Infinity;miss=false;
+ $('tools').replaceChildren();
+ $('questTitle').textContent=challengeTask.name;
+ if(challengeTask.id==='cache'){
+ if(!task.optics){
+ $('guide').textContent='正在生成光路并验证唯一解…';
+ $('feedback').textContent='';
+ pen.clearRect(0,0,500,500);
+ prepareOptics(task);
+ return;
+ }
+ const puzzle=challengeTask.optics;
+ mirrors=puzzle.initial.map(m=>({...m}));
+ $('guide').textContent=puzzle.level+' · '+mirrors.length+' 面镜子。点击镜子旋转 90°，让'+(puzzle.sources.length===2?'两束光同时':'光线')+'照到雪堆。';
+ mirrors.forEach((m,i)=>tool('镜 '+(i+1),()=>rotateMirror(m)));
+ drawLight(started);
+ }else if(challengeTask.id==='repair'){
+ $('guide').textContent='点击木轴，每次顺时针转 45°，右边紧邻的一段也会跟着转。把三段都调成水平。';
+ if(!challengeTask.axles){
+ const state=randomState;
+ challengeTask.axles=Array.from({length:3},()=>1+Math.floor(random()*3));
+ randomState=state;
+ }
+ axle=challengeTask.axles.map(turns=>{
+ return {turns,angle:turns,from:turns,time:started};
+ });
+ axle.forEach((piece,i)=>tool('转动 '+(i+1),()=>turnAxle(i)));
+ $('feedback').textContent='已对齐 0 / 3 段';
+ drawSled(started);
+ }else{
+ $('guide').textContent='指针进入绿色区间时按「锁定」。连续完成三段校准，失误可重试当前段。';
+ tool('锁定',lockReading);
+ $('feedback').textContent='已校准 0 / 3';
+ drawGauge(started);
+ }
+ tool('重置',()=>openChallenge(challengeTask));
+}
+function finishChallenge(message){
+ completedAt=performance.now();
+ finished=true;$('feedback').textContent=message;
+ $('tools').replaceChildren();
+ if(challengeTask.tier!==undefined){
+ const tier=challengeTask.tier;
+ $('feedback').textContent=tier===2?'三关全部完成！':'光路已接通。';
+ if(tier<2)tool('下一关',()=>startPractice(tier+1));
+ tool('结束练习',()=>panel.close());
+ return;
+ }
+ tool('领取奖励并返回',()=>{
+ if(!panel.open||!finished||challengeTask!==mission)return;
+ panel.close();if(respond(true))advance();refresh();
+ });
+ $('tools').firstChild.focus();
+}
+$('leave').onclick=()=>panel.close();
+function line(x1,y1,x2,y2,color,width){
+ pen.beginPath();pen.moveTo(x1,y1);pen.lineTo(x2,y2);
+ pen.strokeStyle=color;pen.lineWidth=width;pen.stroke();
+}
+function label(text,x,y,size,color='#ecfcff'){
+ pen.fillStyle=color;pen.font='bold '+size+'px sans-serif';pen.textAlign='center';pen.fillText(text,x,y);
+}
+function rotateMirror(mirror){
+ if(finished)return;
+ mirror.slash=!mirror.slash;mirror.changed=performance.now();drawLight(mirror.changed);
+}
+board.onclick=event=>{
+ if(finished||cancelOptics)return;
+ if(challengeTask.id==='survey'){lockReading();return}
+ const rect=board.getBoundingClientRect();
+ if(challengeTask.id==='repair'){
+ const index=Math.floor(((event.clientX-rect.left)*500/rect.width-55)/130);
+ if(axle[index]&&Math.abs((event.clientY-rect.top)*500/rect.height-250)<75)turnAxle(index);
+ return;
+ }
+ const cell=400/challengeTask.optics.size;
+ const col=Math.floor(((event.clientX-rect.left)*500/rect.width-50)/cell);
+ const row=Math.floor(((event.clientY-rect.top)*500/rect.height-50)/cell);
+ const mirror=mirrors.find(m=>m.col===col&&m.row===row);
+ if(mirror)rotateMirror(mirror);
+};
+const backupOptics=[{"size":5,"level":"初阶","target":{"col":3,"row":3},"sources":[{"col":5,"row":0,"dx":-1,"dy":0}],"initial":[{"col":2,"row":0,"slash":true},{"col":2,"row":3,"slash":false},{"col":0,"row":1,"slash":true},{"col":1,"row":2,"slash":true},{"col":2,"row":1,"slash":false},{"col":3,"row":4,"slash":false},{"col":0,"row":2,"slash":false},{"col":2,"row":4,"slash":false},{"col":1,"row":3,"slash":true}]},{"size":5,"level":"进阶","target":{"col":2,"row":2},"sources":[{"col":1,"row":-1,"dx":0,"dy":1},{"col":1,"row":5,"dx":0,"dy":-1}],"initial":[{"col":1,"row":1,"slash":false},{"col":3,"row":3,"slash":true},{"col":2,"row":4,"slash":true},{"col":2,"row":3,"slash":false},{"col":0,"row":1,"slash":true},{"col":1,"row":4,"slash":false},{"col":3,"row":2,"slash":false},{"col":0,"row":0,"slash":false},{"col":1,"row":0,"slash":false},{"col":1,"row":2,"slash":true}]},{"size":5,"level":"挑战","target":{"col":1,"row":1},"sources":[{"col":5,"row":2,"dx":-1,"dy":0},{"col":5,"row":4,"dx":-1,"dy":0}],"initial":[{"col":3,"row":4,"slash":true},{"col":1,"row":2,"slash":true},{"col":3,"row":1,"slash":true},{"col":2,"row":2,"slash":true},{"col":4,"row":2,"slash":true},{"col":2,"row":1,"slash":true},{"col":0,"row":1,"slash":false},{"col":0,"row":2,"slash":true},{"col":3,"row":2,"slash":false},{"col":4,"row":1,"slash":true},{"col":3,"row":3,"slash":false},{"col":1,"row":3,"slash":true}]}];
+function generateOptics(difficulty,limit=12000){
+ const size=5;
+ const level=['初阶','进阶','挑战'][difficulty];
+ const randomInt=n=>Math.floor(random()*n);
+ const target={col:0,row:0};
+ const sources=[],initial=[];
+ // Build disjoint paths outwards from the snow, then reverse their direction.
+ const occupied=new Set([target.row*size+target.col]);
+ function branch(direction,count){
+ let {col,row}=target;
+ let [dx,dy]=[[1,0],[0,1],[-1,0],[0,-1]][direction];
+ const path=[],used=new Set();
+ while(true){
+ col+=dx;row+=dy;
+ if(col<0||row<0||col>=size||row>=size)break;
+ const key=row*size+col;
+ if(occupied.has(key)||used.has(key))return false;
+ used.add(key);
+ if(path.length<count&&random()<.85){
+ const slash=random()<.5;
+ path.push({col,row,slash});
+ [dx,dy]=slash?[-dy,-dx]:[dy,dx];
+ }
+ }
+ if(path.length!==count)return false;
+ sources.push({col,row,dx:-dx,dy:-dy});
+ initial.push(...path);
+ for(const key of used)occupied.add(key);
+ return true;
+ }
+ let valid=false;
+ for(let attempt=0;attempt<limit;attempt++){
+ target.col=1+randomInt(3);target.row=1+randomInt(3);
+ sources.length=initial.length=0;
+ occupied.clear();occupied.add(target.row*size+target.col);
+ const direction=randomInt(4);
+ if(!branch(direction,[9,5,6][difficulty]))continue;
+ if(difficulty&&!branch((direction+2)%4,difficulty===1?5:6))continue;
+ if(initial.every(m=>m.slash===initial[0].slash))continue;
+ // Check every orientation to reject shortcuts that bypass the intended path.
+ const puzzle={size,target,sources};
+ const solutions=[];
+ for(let mask=0;mask<2**initial.length;mask++){
+ const pieces=initial.map((m,i)=>({...m,slash:!!(mask&(1<<i))}));
+ if(sources.every(source=>traceBeam(source,puzzle,pieces).hit)){
+ solutions.push(mask);
+ if(solutions.length>1)break;
+ }
+ }
+ if(solutions.length===1){valid=true;break}
+ sources.length=0;
+ }
+
+ if(!valid)return null;
+ let wrong=0;
+ for(const m of initial){
+ if(random()<.72||initial.length-initial.indexOf(m)<=4+2*difficulty-wrong){
+ m.slash=!m.slash;wrong++;
+ }
+ }
+ for(let i=initial.length-1;i>0;i--){
+ const j=randomInt(i+1);
+ [initial[i],initial[j]]=[initial[j],initial[i]];
+ }
+ return {size,level,target,sources,initial};
+}
+function traceBeam(source,puzzle,pieces){
+ let {col,row,dx,dy}=source;
+ const points=[{col,row}];
+ const {size,target}=puzzle;
+ for(let step=0;step<4*size*size;step++){
+ col+=dx;row+=dy;points.push({col,row});
+ if(col===target.col&&row===target.row)return {points,hit:true};
+ if(col<0||row<0||col>=size||row>=size)break;
+ const mirror=pieces.find(m=>m.col===col&&m.row===row);
+ if(mirror)[dx,dy]=mirror.slash?[-dy,-dx]:[dy,dx];
+ }
+ return {points,hit:false};
+}
+function drawLight(now){
+ const puzzle=challengeTask.optics;
+ const cell=400/puzzle.size;
+ const pixel=index=>50+(index+.5)*cell;
+ pen.clearRect(0,0,500,500);
+ for(let i=0;i<=puzzle.size;i++){
+ const axis=50+cell*i;
+ line(axis,50,axis,450,'#628491',1);line(50,axis,450,axis,'#628491',1);
+ }
+ let hits=0;
+ puzzle.sources.forEach((source,index)=>{
+ const color=index?'#73f5ff':'#ffce59';
+ const beam=traceBeam(source,puzzle,mirrors);
+ if(beam.hit)hits++;
+ pen.save();pen.shadowColor=color;pen.shadowBlur=8;
+ pen.beginPath();
+ for(const point of beam.points)pen.lineTo(pixel(point.col),pixel(point.row));
+ pen.strokeStyle=color;pen.lineWidth=4;pen.stroke();
+ pen.setLineDash([6,cell-6]);pen.lineDashOffset=-now/9;
+ pen.strokeStyle='white';pen.lineWidth=3;pen.stroke();
+ pen.restore();
+ label('☀',pixel(source.col),pixel(source.row)+10,30,color);
+ });
+ mirrors.forEach((m,i)=>{
+ const a=pixel(m.col),b=pixel(m.row);
+ const spin=Math.max(0,1-(now-(m.changed??-Infinity))/240);
+ pen.save();pen.translate(a,b);pen.rotate((m.slash?-1:1)*Math.PI/4*(1-2*spin));
+ line(-cell*.48,0,cell*.48,0,'#0b2738',10);
+ line(-cell*.48,0,cell*.48,0,'#bcf4ff',5);pen.restore();
+ label(i+1,a-cell*.29,b-cell*.15,16,'#fff');
+ });
+ const hit=hits===puzzle.sources.length;
+ const status='照亮雪堆　'+hits+' / '+puzzle.sources.length+' 束';
+ if(!hit&&$('feedback').textContent!==status)$('feedback').textContent=status;
+ if(hit&&!finished)finishChallenge('积雪融化！补给箱内有 2 木材和 15 点热量。');
+ const melt=hit?Math.min(1,Math.max(0,(now-completedAt)/1100)):0;
+ pen.save();pen.translate(pixel(puzzle.target.col),pixel(puzzle.target.row));
+ pen.fillStyle='#bb763c';pen.fillRect(-15,-8,30,22);
+ pen.fillStyle='#ffcc72';pen.fillRect(-15,0,30,4);
+ pen.fillStyle='#eefaff';pen.beginPath();pen.ellipse(0,12,21*(1-melt),30*(1-melt),0,Math.PI,2*Math.PI);pen.fill();
+ if(!hit)label('积雪',0,6,14,'#255569');
+ else for(let n=0;n<7;n++){
+ pen.fillStyle='rgba(225,250,255,'+(1-melt)+')';
+ pen.beginPath();pen.arc(-15+n*5,-melt*(30+n*6),melt*6,0,Math.PI*2);pen.fill();
+ }
+ pen.restore();
+}
+function gauge(now){
+ return 250+178*Math.sin((now-started)*(.002+locks*.0005));
+}
+const targets=[340,155,375];
+function drawGauge(now){
+ pen.clearRect(0,0,500,500);
+ const pulse=Math.max(0,1-(now-flashAt)/480);
+ if(pulse>0){
+ pen.save();pen.globalAlpha=.38*pulse;pen.fillStyle=miss?'#ff715a':'#5cd6ad';pen.fillRect(0,0,500,500);pen.restore();
+ }
+ if(finished){label('3 / 3',250,260,62+18*pulse,'#5cd6ad');return}
+ label('风速传感器',250,115,25);
+ label((locks+1)+' / 3',250,178,42,'#ffda90');
+ pen.fillStyle='#102b39';pen.fillRect(50,230,400,60);
+ pen.fillStyle='#5cd6ad';pen.fillRect(targets[locks]-38,230,76,60);
+ for(let i=0;i<=20;i++)line(50+i*20,300,50+i*20,i%5?310:322,'#a3c1ce',2);
+ const needle=gauge(now);line(needle,215,needle,295,'#ffcf75',7);
+ label('点击仪表也可锁定',250,393,20);
+}
+function lockReading(){
+ if(finished)return;
+ const now=performance.now();
+ flashAt=now;miss=Math.abs(gauge(now)-targets[locks])>38;
+ if(miss){$('feedback').textContent='偏离绿区，再试一次。已校准 '+locks+' / 3';return}
+ locks++;started=now;
+ if(locks===3){pen.clearRect(0,0,500,500);label('3 / 3',250,260,68,'#5cd6ad');finishChallenge('风速仪恢复运行！获得 25 点热量。');return}
+ $('feedback').textContent='已校准 '+locks+' / 3';drawGauge(now);
+}
+$('respond').onclick=()=>input('f');
+$('viewMode').onclick=changeView;
+document.addEventListener('keydown',e=>{
+ if(e.metaKey||e.altKey||['INPUT','SELECT'].includes(e.target?.tagName))return;
+ if($('kit').open){if(e.key.toLowerCase()==='e'&&!e.repeat)$('kit').close();return}
+ if(e.ctrlKey)return;
+ if(panel.open)return;
+ let k=e.key.toLowerCase();
+ if($('build').open)return;
+ if($('actions').open){if(k==='m')$('actions').close();return}
+ if($('sheep').open){
+ if(k===' '){e.preventDefault();if(!e.repeat)$('strike').click()}
+ return;
+ }
+ if($('notice').open){
+ if(k==='e'){e.preventDefault();if(!e.repeat)$('confirmNotice').click()}
+ return;
+ }
+ if(k==='m'){e.preventDefault();$('menuButton').click();return}
+ if(phase==='play'){
+ if(k==='e'){if(!e.repeat)$('openKit').click();return}
+ if(k==='x')k='e';
+ if(k==='1'||k==='2'){
+ plantMode=k==='2';note=plantMode?'已选种子，右键播种。':'已选木板，右键放置。';refresh();return;
+ }
+ if(k==='shift'){keys.add(k);return}
+ if(k==='p'){if(!e.repeat)input('p');return}
+ }
+ if(k==='b'){e.preventDefault();input('refill');return}
+ if($('bindings').value==='arrows'){if(k in shifts)return;k=arrows[k]||k}
+ if(k===' '&&firstPerson&&!indoors&&freeToPlay()){e.preventDefault();if(!e.repeat)jump();return}
+ if(k in shifts&&firstPerson){
+ e.preventDefault();
+ if(k==='w'&&!e.repeat){
+ const now=performance.now();
+ if(now-lastForward<280)keys.add('sprint');
+ lastForward=now;
+ }
+ keys.add(k);return;
+ }
+ if(k in shifts||['e','f',' ','q','r','v','j','g','h'].includes(k)){e.preventDefault();if(!e.repeat)input(k)}
+});
+document.addEventListener('keyup',e=>{
+ const key=e.key.toLowerCase();keys.delete(arrows[key]||key);
+ if((arrows[key]||key)==='w')keys.delete('sprint');
+});
+reset();
+announce('进入霜境','血量、饱食度和水分从 100 递减。G 进食，J 喝水，在基地或河岸按 B 装水。寒冷从 0 上升。E 打开背包，X 互动，H 猎兔，P 种菜。按 M 选择 WASD 或方向键，点地图捕获鼠标，移动鼠标环顾，Esc 释放，按住左键采集。右键在雪地放木块，对准木块的侧面或顶面继续搭建。围墙留一处门口，给室内铺满一层屋顶。空格取暖消耗 1 燃料，不耗回合。第五天修好窗户和屋顶，保持炉火到黎明。寒冷值升至 100 就会死亡，每天 9 刻，每刻 5 回合。完成全部 3 项无线电任务并在有炉火的基地内迎来第六天黎明才能获胜。每项从收到呼叫起限时一天（45 回合），超时即失败。','开始生存');
+let lastFrame=-Infinity,nextCrackle=0;
+function animate(now){
+ motionFrame(now);
+ if(indoors&&fuel&&phase==='play'&&now>=nextCrackle){
+ soundEffect('fire');nextCrackle=now+160+Math.random()*580;
+ }
+ if($('sheep').open)$('pointer').style.left=sheepPosition(now)+'%';
+ if(nextAction&&performance.now()-step.start>=walkDuration)input(nextAction);
+ if(panel.open){
+ if(challengeTask.id==='survey')drawGauge(now);
+ else if(challengeTask.id==='repair')drawSled(now);
+ else if(!cancelOptics)drawLight(now);
+ requestAnimationFrame(animate);return;
+ }
+ if(now-lastFrame>=1000/60){
+ if(deathStart!==null){draw(now);drawDeath(now)}
+ else if(phase!=='lost'&&phase!=='defeated'&&phase!=='injured')draw(now);
+ lastFrame=now;
+ }
+ requestAnimationFrame(animate);
+}
+requestAnimationFrame(animate);
+</script></html>
