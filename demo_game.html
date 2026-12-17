@@ -51,7 +51,7 @@ dialog{max-height:90dvh;overflow:auto}#actions button{margin:3px}#actions select
 <dialog id="kit">
 <div class="row"><h2>探险手册</h2><button id="closeKit">返回</button></div>
 <p id="runInfo"></p>
-<label>步行动画 <select id="speed"><option value="600">舒缓 · 0.6 秒</option><option value="400" selected>标准 · 0.4 秒</option><option value="200">快速 · 0.2 秒</option></select></label>
+<label>步行速度 <select id="speed"><option value="600">舒缓 · 0.6 秒/格</option><option value="500" selected>标准 · 0.5 秒/格</option><option value="200">快速 · 0.2 秒/格</option></select></label>
 <button id="saveRun">保存到本机</button><div id="kitStatus" role="status"></div>
 <button id="practice">光路练习 · 从单束光到双束光</button><hr><h2>营地工坊</h2><div id="craft"></div>
 <p>青色兔子、橙色狐狸、红色狼、粉色羊、黑色煤矿。H 猎取相邻兔子，G 进食，J 喝水。回基地装水。紫色格藏有线索或补给。走到对应格按 X 调查。</p><div id="logbook"></div>
@@ -103,7 +103,8 @@ const size=11, shifts={w:[-1,0],s:[1,0],a:[0,1],d:[0,-1]};
 let world,x,y,wood,stone,chill,turn,phase,note,home;
 let step=null, harvest=null, facing=1;
 let firstPerson=true,heading=0;
-let walkDuration=400;
+const defaultWalkDuration=Number($('speed').value);
+let walkDuration=defaultWalkDuration;
 let nextAction=null;
 let indoors=false;
 let seed,randomState,gear=[],journal=[];
@@ -276,6 +277,7 @@ $('resume').onclick=()=>{
  if(gear.includes('工具'))gear=gear.map(item=>item==='工具'?'石斧':item);
  altitude=(saved.altitude??0)*blockHeight/(saved.blockHeight??blockHeight);verticalSpeed=0;
  px=saved.px??x;py=saved.py??y;blocks=saved.blocks??{};planks=saved.planks??0;travel=saved.travel??0;clearMovement();
+ if(walkDuration===400||walkDuration==null)walkDuration=defaultWalkDuration;
  $('mode').value=saved.mode;rules=modes[saved.mode];$('speed').value=String(walkDuration);
  step=harvest=nextAction=deathStart=null;phase='play';note='已恢复存档。';
  $('notice').close();enableSound();
